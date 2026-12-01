@@ -14,6 +14,7 @@ from .api import auth, dev_sim, kiosk, operator, public, ws
 from .config import AppConfig, load_config
 from .db.database import DatabaseManager
 from .db.repository import PrintonomiRepository
+from .hardware.cups_adapter import CupsHardwareAdapter
 from .hardware.simulator import SimHardwareAdapter
 
 
@@ -36,7 +37,11 @@ def create_app(custom_config: AppConfig | None = None, *, init_immediately: bool
     db = DatabaseManager(config.db_path)
     repo = PrintonomiRepository(db)
     ws_hub = ws.LiveConnectionHub()
-    hardware = SimHardwareAdapter()
+    hardware = (
+        CupsHardwareAdapter(config.cups_printer_name)
+        if config.printer_backend == "cups"
+        else SimHardwareAdapter()
+    )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):

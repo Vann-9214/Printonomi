@@ -18,12 +18,13 @@ import type {
 import { useAuth } from "../context/AuthContext";
 import { apiClient } from "../lib/apiClient";
 import { formatPhp, type PriceSummary } from "../lib/pageRange";
-import { removeStagedPdfBuffer } from "../lib/indexedDbStaging";
+import { getStagedPdfFile, removeStagedPdfBuffer } from "../lib/indexedDbStaging";
 
 interface CheckoutLocationState {
   mode: "coins_ticket" | "cashless_prepay";
   job?: OwnedJobRecord;
   stagingKey?: string;
+  rawFile?: File | null;
   draft?: StagePreviewRequest;
   summary?: PriceSummary;
 }
@@ -228,12 +229,19 @@ export function CheckoutPreviewPage() {
     setBusy(true);
     setError(null);
     try {
+      const stagedFile =
+        state.rawFile || (state.stagingKey ? await getStagedPdfFile(state.stagingKey) : null);
+
       const paidJob = await apiClient.stagePreview({
         ...draft,
         payment_method: "cashless",
         ewallet_provider: provider,
         mark_paid: true,
       });
+
+      if (stagedFile) {
+        await apiClient.dispatchPrintPdf(paidJob.job_id, stagedFile);
+      }
       if (state.stagingKey) {
         await removeStagedPdfBuffer(state.stagingKey);
       }

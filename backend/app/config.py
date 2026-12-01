@@ -24,6 +24,9 @@ class AppConfig:
     session_ttl_days: int
     loopback_hosts: tuple[str, ...]
     captive_portal_url: str
+    printer_backend: str = "sim"
+    cups_printer_name: str = ""
+    prepend_cover_sheet: bool = False
 
 
 def load_config() -> AppConfig:
@@ -52,4 +55,7 @@ def load_config() -> AppConfig:
         session_ttl_days=int(os.getenv("PRINTONOMI_SESSION_TTL_DAYS", "7")),
         loopback_hosts=loopback_hosts,
         captive_portal_url=os.getenv("PRINTONOMI_PORTAL_URL", "http://192.168.4.1/"),
+        printer_backend=os.getenv("PRINTONOMI_PRINTER_BACKEND", "sim").strip().lower(),
+        cups_printer_name=os.getenv("PRINTONOMI_CUPS_PRINTER", "").strip(),
+        prepend_cover_sheet=os.getenv("PRINTONOMI_COVER_SHEET", "false").strip().lower() == "true",
     )

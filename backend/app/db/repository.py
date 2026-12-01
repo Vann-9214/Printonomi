@@ -1052,6 +1052,66 @@ class PrintonomiRepository:
         return {"reset": True}
 
     # ------------------------------------------------------------------
+    # Hardware Print Dispatch Lifecycle (CUPS / Sim)
+    # ------------------------------------------------------------------
+    def get_job_for_dispatch(self, job_id: str) -> dict[str, Any]:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            if not row:
+                raise RepoError(404, "JOB_NOT_FOUND", "Print job not found.")
+            if row["status"] not in ("queued", "printing"):
+                raise RepoError(
+                    409,
+                    "JOB_NOT_DISPATCHABLE",
+                    f"Job {row['queue_id']} has status '{row['status']}' and cannot be dispatched.",
+                )
+            bw_pages = json.loads(row["bw_pages_json"])
+            color_pages = json.loads(row["color_pages_json"])
+            return {
+                "job_id": row["id"],
+                "queue_id": row["queue_id"],
+                "bw_pages": bw_pages,
+                "color_pages": color_pages,
+                "copies": int(row["copies"]),
+                "expected_sheets": int(row["expected_sheets"]),
+            }
+
+    def complete_printed_job(self, job_id: str) -> None:
+        now_iso = utc_now_iso()
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            if not row or row["status"] in ("cancelled", "expired", "done"):
+                return
+            conn.execute(
+                """
+                UPDATE jobs
+                SET status = 'ready_for_pickup',
+                    dispensed_sheets = expected_sheets,
+                    pdf_purged = 1,
+                    completed_at = COALESCE(completed_at, ?)
+                WHERE id = ?
+                """,
+                (now_iso, job_id),
+            )
+            self._promote_next_queued_job(conn)
+
+    def fail_printed_job(self, job_id: str, reason: str) -> None:
+        now_iso = utc_now_iso()
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                UPDATE jobs
+                SET status = 'failed',
+                    pdf_purged = 1,
+                    defect_report_note = ?,
+                    completed_at = COALESCE(completed_at, ?)
+                WHERE id = ?
+                """,
+                (reason[:500], now_iso, job_id),
+            )
+            self._promote_next_queued_job(conn)
+
+    # ------------------------------------------------------------------
     # Internal Helpers & Serializers
     # ------------------------------------------------------------------
     def _validate_pin_format_or_raise(self, raw_pin: str) -> str:

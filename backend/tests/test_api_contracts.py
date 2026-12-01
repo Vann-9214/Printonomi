@@ -101,3 +101,31 @@ def test_kiosk_pin_queue_id_rejection_lockout_and_excess_credit(tmp_path: Path):
     refund_log = client.post("/api/kiosk/coin-session/log-excess-refund")
     assert refund_log.status_code == 200
     assert refund_log.json()["excess_credit"] == 10.0
+
+
+def test_dispatch_print_builds_selected_pages_and_purges_staging(tmp_path: Path):
+    app = make_test_app(tmp_path)
+    client = TestClient(app)
+
+    paid = client.post(
+        "/api/jobs/stage-preview",
+        json={
+            "filename": "OnePageOnly.pdf",
+            "total_pdf_pages": 3,
+            "bw_pages": [2],
+            "color_pages": [],
+            "copies": 1,
+            "payment_method": "cashless",
+            "mark_paid": True,
+        },
+    ).json()
+
+    res = client.post(
+        f"/api/jobs/{paid['job_id']}/dispatch-print",
+        files={"file": ("OnePageOnly.pdf", make_sample_pdf_bytes(3), "application/pdf")},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["dispatched"] is True
+    assert body["backend"] == "sim"
+    assert not (tmp_path / "staging" / f"{paid['job_id']}.pdf").exists()

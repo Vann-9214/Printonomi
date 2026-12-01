@@ -47,6 +47,27 @@ export async function saveStagedPdfBuffer(key: string, file: File): Promise<void
   }
 }
 
+export async function getStagedPdfFile(key: string): Promise<File | null> {
+  try {
+    const db = await openStagingDb();
+    const record = await new Promise<{ filename: string; data: ArrayBuffer } | undefined>(
+      (resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result as { filename: string; data: ArrayBuffer } | undefined);
+        req.onerror = () => reject(req.error);
+      },
+    );
+    db.close();
+    if (!record || !record.data) return null;
+    return new File([record.data], record.filename || "document.pdf", {
+      type: "application/pdf",
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function removeStagedPdfBuffer(key: string): Promise<void> {
   try {
     const db = await openStagingDb();

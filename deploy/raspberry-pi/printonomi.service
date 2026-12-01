@@ -13,6 +13,8 @@ Environment=PRINTONOMI_STATIC_WEB_DIR=/opt/printonomi/web-ui/dist
 Environment=PRINTONOMI_STATIC_KIOSK_DIR=/opt/printonomi/kiosk-ui/dist
 Environment=PRINTONOMI_ADMIN_EMAIL=admin@printonomi.local
 Environment=PRINTONOMI_ADMIN_PASSWORD=change-me-on-pi
+Environment=PRINTONOMI_PRINTER_BACKEND=sim
+Environment=PRINTONOMI_CUPS_PRINTER=default
 RuntimeDirectory=printonomi-staging
 RuntimeDirectoryMode=0750
 ExecStart=/opt/printonomi/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1

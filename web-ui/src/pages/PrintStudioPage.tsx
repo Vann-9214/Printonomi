@@ -135,6 +135,7 @@ export function PrintStudioPage() {
           state: {
             mode: "cashless_prepay",
             stagingKey,
+            rawFile,
             draft: {
               filename: doc.filename,
               total_pdf_pages: doc.totalPages,

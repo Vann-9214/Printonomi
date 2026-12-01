@@ -117,6 +117,21 @@ export const apiClient = {
     });
   },
 
+  async dispatchPrintPdf(
+    jobId: string,
+    file: File,
+  ): Promise<{ dispatched: boolean; backend: string; cups_request_id?: string; message?: string }> {
+    if (IS_CLOUD_DEMO) {
+      return { dispatched: true, backend: "cloud-demo" };
+    }
+    const form = new FormData();
+    form.append("file", file);
+    return apiFetch(`/api/jobs/${encodeURIComponent(jobId)}/dispatch-print`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
   async startCoinWindow(jobPin: string): Promise<{ coin_window_expires_at: string; seconds_left: number }> {
     if (IS_CLOUD_DEMO) return demoBackend.startCoinWindow(jobPin);
     return apiFetch(`/api/jobs/${encodeURIComponent(jobPin)}/start-coin-window`, {
