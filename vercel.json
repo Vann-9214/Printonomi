@@ -1,0 +1,8 @@
+{
+  "installCommand": "cd web-ui && npm install",
+  "buildCommand": "cd web-ui && npm run build:cloud",
+  "outputDirectory": "web-ui/dist-cloud",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

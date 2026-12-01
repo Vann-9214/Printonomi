@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Printonomi Three-Layer Design Token System (1:1 FigCraft Export)
+   Approved Palette: 04 • Soft Sky Studio (Unified Light Theme)
+   Raspberry Pi 4B Pure: Zero backdrop-filter blur, pure CSS GPU transitions
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Layer 1: 01-Primitives (Brand, Neutral Sky-Slate, Semantic Status)
+     ------------------------------------------------------------------------ */
+  --palette-blue-50: #ebf6fd;
+  --palette-blue-100: #bde1f7;
+  --palette-sky-border: #7cc4ee;
+  --palette-blue-500: #0284c7;
+  --palette-blue-600: #0270b2;
+  --palette-blue-700: #01598e;
+  --palette-blue-950: #014a77;
+
+  --palette-white: #ffffff;
+  --palette-slate-canvas-fallback: #e5f3fc;
+  --palette-slate-canvas-grad: linear-gradient(180deg, #ddf0fc 0%, #f2f9fe 52%, #e5f3fc 100%);
+  --palette-slate-50: #eef7fd;
+  --palette-slate-100: #e6f3fc;
+  --palette-slate-scrim: linear-gradient(180deg, #c3e1f5 0%, #d7edfb 100%);
+  --palette-slate-well: #f6f9fb;
+  --palette-slate-200: #cbe2f2;
+  --palette-slate-300: #a8cce5;
+  --palette-slate-border-crisp: #dce6ee;
+  --palette-slate-600: #415c73;
+  --palette-slate-900: #10202e;
+
+  /* Emerald-Teal (Ready / Paid / Online) */
+  --palette-emerald-50: #eaf8f4;
+  --palette-emerald-border: #9fdccb;
+  --palette-emerald-500: #109671;
+  --palette-emerald-600: #0d7e5f;
+  --palette-emerald-950: #095c45;
+
+  /* Amber (Staged / Offline Coin-Only / Timer) */
+  --palette-amber-50: #fff6e8;
+  --palette-amber-border: #f2ce96;
+  --palette-amber-500: #d98a16;
+  --palette-amber-600: #a66106;
+  --palette-amber-950: #8c5105;
+
+  /* Rose (Error / Jam / Danger / Lockout) */
+  --palette-rose-50: #fef0f2;
+  --palette-rose-border: #f5bcc3;
+  --palette-rose-500: #c73242;
+  --palette-rose-600: #c73242;
+  --palette-rose-950: #a82332;
+
+  /* Spacing Rhythm (4/8px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Concentric Border Radii (outerRadius = innerRadius + padding) */
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Layered Elevation Shadows (Zero backdrop-filter for Pi 4B 60fps) */
+  --shadow-card: 0 1px 2px rgba(16, 32, 46, 0.04), 0 8px 24px rgba(16, 32, 46, 0.06);
+  --shadow-elevated: 0 2px 6px rgba(16, 32, 46, 0.06), 0 16px 36px rgba(16, 32, 46, 0.1);
+  --shadow-soft-button: 0 1px 2px rgba(2, 112, 178, 0.18), 0 4px 12px rgba(2, 112, 178, 0.16);
+  --shadow-inset-well: inset 0 1px 3px rgba(16, 32, 46, 0.05);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Pi-Pure GPU Motion Tokens (transform & opacity only — never transition: all) */
+  --ease-out-quint: cubic-bezier(0.2, 0, 0, 1);
+  --duration-press: 100ms;
+  --duration-exit: 120ms;
+  --duration-enter: 180ms;
+  --duration-swap: 220ms;
+
+  /* ------------------------------------------------------------------------
+     Layer 2: 02-Semantic-Surface (Web-Light & Kiosk-POS-Light Unified)
+     ------------------------------------------------------------------------ */
+  --bg-canvas: var(--palette-slate-canvas-fallback);
+  --bg-canvas-gradient: var(--palette-slate-canvas-grad);
+  --bg-surface: var(--palette-white);
+  --bg-elevated: var(--palette-slate-100);
+  --bg-well: var(--palette-slate-well);
+  --bg-highlight: var(--palette-blue-50);
+  --bg-scrim: var(--palette-slate-scrim);
+
+  --text-primary: var(--palette-slate-900);
+  --text-secondary: var(--palette-slate-600);
+  --text-brand: var(--palette-blue-700);
+
+  --border-subtle: var(--palette-slate-200);
+  --border-crisp: var(--palette-slate-border-crisp);
+  --border-strong: var(--palette-slate-300);
+  --border-sky: var(--palette-sky-border);
+
+  --action-primary: var(--palette-blue-600);
+  --action-primary-hover: var(--palette-blue-700);
+  --action-primary-active: var(--palette-blue-950);
+
+  --status-ready-bg: var(--palette-emerald-50);
+  --status-ready-border: var(--palette-emerald-border);
+  --status-ready-text: var(--palette-emerald-950);
+  --status-ready-dot: var(--palette-emerald-500);
+
+  --status-warn-bg: var(--palette-amber-50);
+  --status-warn-border: var(--palette-amber-border);
+  --status-warn-text: var(--palette-amber-950);
+  --status-warn-dot: var(--palette-amber-500);
+
+  --status-error-bg: var(--palette-rose-50);
+  --status-error-border: var(--palette-rose-border);
+  --status-error-text: var(--palette-rose-950);
+  --status-error-dot: var(--palette-rose-500);
+
+  /* ------------------------------------------------------------------------
+     Layer 3: 03-Kiosk-Calibration (Mode 1: Laptop-Provisional 1366x768)
+     Switch via data-kiosk-calibration="lcd-10in" | "lcd-7in"
+     ------------------------------------------------------------------------ */
+  --kiosk-width: 1366px;
+  --kiosk-height: 768px;
+  --kiosk-header-h: 68px;
+  --kiosk-gutter: 20px;
+  --kiosk-key-min-h: 58px;
+  --kiosk-queue-font: clamp(1.4rem, 2vw, 1.85rem);
+  --kiosk-hero-font: clamp(2rem, 3.2vw, 2.75rem);
+  --kiosk-split-left: 62%;
+  --kiosk-split-right: 38%;
+}
+
+[data-kiosk-calibration="lcd-10in"] {
+  --kiosk-width: 1280px;
+  --kiosk-height: 800px;
+  --kiosk-header-h: 64px;
+  --kiosk-gutter: 18px;
+  --kiosk-key-min-h: 56px;
+  --kiosk-queue-font: clamp(1.3rem, 1.9vw, 1.65rem);
+  --kiosk-hero-font: clamp(1.85rem, 2.8vw, 2.4rem);
+}
+
+[data-kiosk-calibration="lcd-7in"] {
+  --kiosk-width: 1024px;
+  --kiosk-height: 600px;
+  --kiosk-header-h: 56px;
+  --kiosk-gutter: 14px;
+  --kiosk-key-min-h: 52px;
+  --kiosk-queue-font: clamp(1.1rem, 1.7vw, 1.4rem);
+  --kiosk-hero-font: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+/* ==========================================================================
+   Shared Base & Utility Primitives
+   ========================================================================== */
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image: var(--bg-canvas-gradient);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-crisp);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset-well);
+}
+
+.tactile-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: var(--duration-press);
+  transition-timing-function: ease-out;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@keyframes printonomi-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: printonomi-enter var(--duration-enter) var(--ease-out-quint) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

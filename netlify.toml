@@ -1,0 +1,9 @@
+[build]
+  base = "web-ui"
+  command = "npm install && npm run build:cloud"
+  publish = "dist-cloud"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

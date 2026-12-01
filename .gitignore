@@ -81,6 +81,7 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+dist-cloud/
 .output
 
 # NitroJS
@@ -94,6 +95,7 @@ dist
 
 # vuepress build output
 .vuepress/dist
+dist-cloud/
 
 # vuepress v2.x temp directory
 .temp
@@ -103,6 +105,7 @@ dist
 
 # vitepress build output
 **/.vitepress/dist
+dist-cloud/
 
 # vitepress cache directory
 **/.vitepress/cache
@@ -160,3 +163,16 @@ vite.config.ts.timestamp-*
 .specify/
 specs/
 .agents/skills/speckit-*/
+
+# Python / Backend
+backend/.venv/
+backend/data/
+backend/static/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
