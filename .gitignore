@@ -176,3 +176,7 @@ __pycache__/
 *.db-shm
 *.sqlite3
 
+# Thesis & Design documents
+thesis/
+design/
+
