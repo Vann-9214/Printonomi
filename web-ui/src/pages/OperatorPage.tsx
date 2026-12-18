@@ -124,7 +124,7 @@ export function OperatorPage() {
   const cupsReady = currentStatus === "online_ready" || currentStatus === "offline_coin_only";
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:px-12 lg:py-5 lg:pb-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:flex lg:h-full lg:flex-col lg:px-12 lg:py-4">
       {notice && (
         <div
           role="status"
@@ -153,11 +153,11 @@ export function OperatorPage() {
       )}
 
       {/* Balanced 40/60 Two-Column FigCraft Layout (PC-ADM-02 Frame 167 & MOB-ADM-02) */}
-      <div className="grid gap-5 lg:min-h-[calc(100vh-110px)] lg:grid-cols-12">
+      <div className="grid gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
         {/* Left Card (520px ~5 cols): Live Per-Page Pricing & Printer Capability */}
         <form
           onSubmit={handleSaveSettings}
-          className="animate-enter flex flex-col justify-between rounded-[20px] border p-5 xl:p-6 lg:col-span-5"
+          className="animate-enter flex flex-col justify-between rounded-[20px] border p-5 lg:col-span-5 lg:h-full lg:overflow-y-auto"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
@@ -388,7 +388,7 @@ export function OperatorPage() {
 
         {/* Right Card (796px ~7 cols): Hardware Health & Excess-Coin Refund Verification Desk (PC-ADM-02 Frame 173) */}
         <section
-          className="animate-enter space-y-4 rounded-[20px] border p-5 xl:p-6 lg:col-span-7"
+          className="animate-enter space-y-4 rounded-[20px] border p-5 lg:col-span-7 lg:h-full lg:overflow-y-auto"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",

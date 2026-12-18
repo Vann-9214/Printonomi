@@ -102,7 +102,7 @@ export function MyJobsPage() {
   const currentList = user ? activeJobs : guestJobs;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:px-12 lg:py-5 lg:pb-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:flex lg:h-full lg:flex-col lg:px-12 lg:py-4">
       {actionError && (
         <div
           role="alert"
@@ -180,9 +180,9 @@ export function MyJobsPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
         {/* Left Main Area (PC-04 Frame 410: ~74% width -> 9 cols) */}
-        <div className="space-y-4 lg:col-span-9">
+        <div className="space-y-4 lg:col-span-9 lg:flex lg:min-h-0 lg:flex-col lg:space-y-0 lg:gap-3.5 lg:overflow-y-auto lg:pr-1">
           {/* Desktop Title & Segmented Tabs Row (PC-04 / PC-04B / PC-G4 Frame 411) */}
           <div className="hidden flex-wrap items-center justify-between gap-4 lg:flex">
             <div>
@@ -602,10 +602,10 @@ export function MyJobsPage() {
           )}
         </div>
 
-        {/* Right Sidebar: Look Up Job by 6-Char PIN (PC-04 / PC-04B / PC-G4 Frame 432 — full-height like FigCraft) */}
-        <aside className="lg:col-span-3">
+        {/* Right Sidebar: Look Up Job by 6-Char PIN (PC-04 / PC-04B / PC-G4 Frame 432 — exact full height) */}
+        <aside className="min-h-0 lg:col-span-3">
           <div
-            className="rounded-[20px] border p-5 lg:sticky lg:top-[76px] lg:min-h-[calc(100vh-110px)]"
+            className="rounded-[20px] border p-5 lg:h-full lg:overflow-y-auto"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-strong)",

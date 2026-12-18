@@ -89,7 +89,7 @@ export function CheckoutPreviewPage() {
   if (!state || (!state.draft && !state.job)) {
     return (
       <div
-        className="flex min-h-screen items-center justify-center px-4 py-12"
+        className="flex min-h-dvh items-center justify-center px-4 py-8 lg:h-full lg:min-h-0"
         style={{ backgroundImage: "var(--bg-scrim)" }}
       >
         <div
@@ -225,11 +225,11 @@ export function CheckoutPreviewPage() {
 
   return (
     <div
-      className="flex min-h-screen items-start justify-center px-4 py-4 sm:items-center sm:px-6 sm:py-5"
+      className="flex min-h-dvh items-start justify-center px-4 py-4 sm:items-center sm:px-6 lg:h-full lg:min-h-0 lg:py-4"
       style={{ backgroundImage: "var(--bg-scrim)" }}
     >
       <div
-        className="animate-enter w-full max-w-[880px] rounded-[24px] border p-5 sm:p-6 xl:p-7"
+        className="animate-enter w-full max-w-[860px] rounded-[22px] border p-5 sm:p-6 lg:max-h-full lg:overflow-y-auto"
         style={{
           backgroundColor: "var(--bg-surface)",
           borderColor: "var(--border-strong)",
@@ -279,7 +279,7 @@ export function CheckoutPreviewPage() {
         </div>
 
         {/* In-Checkout Payment Channel Selector (PC-03A/03B & PC-G3) */}
-        <div className="mt-5">
+        <div className="mt-3.5">
           {canUseOnline && draft ? (
             <>
               {/* Desktop Side-by-Side Payment Channel Cards */}
@@ -410,7 +410,7 @@ export function CheckoutPreviewPage() {
             VIEW A: WALK-IN CASH COINS TWO-CODE TICKET (PC-03A / PC-G3 / MOB-03A)
            ================================================================ */}
         {!isOnlineView ? (
-          <div className="mt-5 space-y-4">
+          <div className="mt-3.5 space-y-3">
             {stagingCoinJob && !stagedJob ? (
               <div
                 className="rounded-[14px] border p-8 text-center text-sm font-semibold"
@@ -669,7 +669,7 @@ export function CheckoutPreviewPage() {
           /* ================================================================
              VIEW B: ONLINE E-WALLET PRE-PAYMENT (PC-03B / MOB-03B)
              ================================================================ */
-          <div className="mt-5 space-y-4">
+          <div className="mt-3.5 space-y-3">
             {/* Recessed Provider Picker Box (PC-03B Frame 607 / MOB-03B Frame 564) */}
             <div
               className="rounded-[16px] border p-4"

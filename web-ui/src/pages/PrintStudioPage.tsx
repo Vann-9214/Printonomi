@@ -165,7 +165,7 @@ export function PrintStudioPage() {
   // =========================================================================
   if (!doc) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:px-12 lg:py-5 lg:pb-6">
+      <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:h-full lg:px-12 lg:py-4">
         {/* Mobile 1-Row Rate Strip (MOB-01 Frame 190) */}
         <div className="mb-3 space-y-3 lg:hidden">
           <PrivacyNoticeCard />
@@ -194,9 +194,9 @@ export function PrintStudioPage() {
           />
         </div>
 
-        {/* Desktop 2-Column Asymmetric Layout (PC-01: Fits cleanly in 1 laptop viewport) */}
-        <div className="hidden gap-5 lg:grid lg:min-h-[calc(100vh-110px)] lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-8">
+        {/* Desktop 2-Column Asymmetric Layout (PC-01: Exact 100% viewport fit, 0 scroll) */}
+        <div className="hidden h-full gap-5 lg:grid lg:grid-cols-12">
+          <div className="flex min-h-0 flex-col gap-3.5 lg:col-span-8">
             <PrivacyNoticeCard />
             <FileUploadZone
               maxUploadMb={config.max_upload_mb}
@@ -208,9 +208,9 @@ export function PrintStudioPage() {
             />
           </div>
 
-          <aside className="lg:col-span-4">
+          <aside className="min-h-0 lg:col-span-4">
             <div
-              className="flex h-full flex-col justify-between rounded-[20px] border p-5 xl:p-6"
+              className="flex h-full flex-col justify-between rounded-[20px] border p-5"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-strong)",
@@ -332,7 +332,7 @@ export function PrintStudioPage() {
   // STATE 2: PDF CONFIGURED WORKSPACE (PC-02 / PC-G2 & MOB-02 / MOB-G2)
   // =========================================================================
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-28 sm:px-8 lg:px-12 lg:py-5 lg:pb-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-28 sm:px-8 lg:h-full lg:px-12 lg:py-4">
       {/* Mobile Compact Document Sub-Header (MOB-02 Frame 436) */}
       <div
         className="mb-3 flex h-[48px] items-center justify-between gap-2 rounded-[14px] border px-3.5 md:hidden"
@@ -361,10 +361,10 @@ export function PrintStudioPage() {
         </span>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid gap-5 lg:h-full lg:grid-cols-12">
         {/* Left Studio Card (PC-02 Frame 337: Unified Doc Header + Color Mode Switch + Paper Desk Well) */}
         <section
-          className="animate-enter space-y-3.5 lg:col-span-8 lg:rounded-[20px] lg:border lg:p-5"
+          className="animate-enter space-y-3 lg:col-span-8 lg:flex lg:min-h-0 lg:flex-col lg:space-y-0 lg:gap-3 lg:rounded-[20px] lg:border lg:p-4"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-strong)",
@@ -485,9 +485,9 @@ export function PrintStudioPage() {
         </section>
 
         {/* Right Sticky Settings & Pricing Dock (PC-02 Frame 365 & MOB-02 Cards) */}
-        <aside className="lg:col-span-4">
+        <aside className="min-h-0 lg:col-span-4">
           <div
-            className="animate-enter flex flex-col justify-between space-y-4 lg:sticky lg:top-[76px] lg:min-h-[calc(100vh-110px)] lg:rounded-[20px] lg:border lg:p-5"
+            className="animate-enter flex flex-col justify-between space-y-3 lg:h-full lg:overflow-y-auto lg:rounded-[20px] lg:border lg:p-4"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-strong)",

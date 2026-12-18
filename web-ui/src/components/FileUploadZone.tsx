@@ -27,10 +27,10 @@ export function FileUploadZone({
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       {/* Outer White Card (PC-01 Frame 56 / MOB-01 Frame 191) */}
       <div
-        className="flex flex-1 flex-col rounded-[20px] border p-3.5 sm:p-4"
+        className="flex min-h-0 flex-1 flex-col rounded-[20px] border p-3 sm:p-3.5"
         style={{
           backgroundColor: "var(--bg-surface)",
           borderColor: "var(--border-subtle)",
@@ -58,7 +58,7 @@ export function FileUploadZone({
             setDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className="focus-ring flex min-h-[280px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-5 py-7 text-center transition-[background-color,border-color] duration-150 ease-out sm:min-h-[340px] sm:px-8 xl:min-h-[420px]"
+          className="focus-ring flex min-h-[260px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-5 py-6 text-center transition-[background-color,border-color] duration-150 ease-out lg:min-h-0 lg:px-8"
           style={{
             backgroundColor: dragging ? "var(--bg-highlight)" : "var(--palette-slate-50)",
             borderColor: dragging ? "var(--action-primary)" : "var(--border-sky)",

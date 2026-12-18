@@ -80,19 +80,19 @@ function AppShell() {
   const showAppChrome = !isLanding && !isCheckout;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
       <PortfolioDemoBanner />
 
-      {/* Shared Desktop (68px) & Mobile (58px) Top Bar — hidden on Auth Landing (has own header) & Checkout modal */}
+      {/* Shared Desktop (58px) & Mobile (56px) Top Bar — hidden on Auth Landing (has own header) & Checkout modal */}
       {showAppChrome && (
         <header
-          className="sticky top-0 z-30 border-b"
+          className="sticky top-0 z-30 shrink-0 border-b"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-strong)",
           }}
         >
-          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[60px] sm:px-8 xl:h-[68px] lg:px-12">
+          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:h-[58px] lg:px-12">
             {/* Left Cluster: Brand + Segmented Pill Nav (1:1 FigCraft PC-01..PC-G5) */}
             <div className="flex items-center gap-6">
               <button
@@ -154,7 +154,7 @@ function AppShell() {
         </header>
       )}
 
-      <main>
+      <main className="lg:min-h-0 lg:flex-1 lg:overflow-hidden">
         <Routes>
           <Route
             path="/"

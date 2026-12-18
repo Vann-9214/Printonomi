@@ -47,7 +47,7 @@ export function KioskPreviewPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:h-full lg:overflow-y-auto lg:px-12 lg:py-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button

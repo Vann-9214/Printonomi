@@ -50,7 +50,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
       : "var(--status-error-dot)";
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-4 lg:flex lg:h-full lg:flex-col lg:space-y-0 lg:gap-4">
       {/* Mobile Sanitized Caption (MOB-05) */}
       <p
         className="body-pretty text-xs leading-relaxed lg:hidden"
@@ -61,7 +61,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
       </p>
 
       {/* Desktop Top 3-Card Metric Strip (PC-05 Frame 150) */}
-      <div className="hidden grid-cols-3 gap-4 lg:grid">
+      <div className="hidden shrink-0 grid-cols-3 gap-4 lg:grid">
         <div
           className="rounded-[18px] border p-4 xl:p-5"
           style={{
@@ -137,12 +137,12 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
       </div>
 
       {/* Main Content Grid (PC-05 Frame 154: Left 8 cols Now Printing + FIFO | Right 4 cols Ready Chute) */}
-      <div className="grid gap-4 lg:min-h-[calc(100vh-225px)] lg:grid-cols-12">
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
         {/* Left Column */}
-        <div className="flex flex-col gap-4 lg:col-span-8">
+        <div className="flex min-h-0 flex-col gap-4 lg:col-span-8">
           {/* Now Printing Brand-Blue Gradient Hero Card (PC-05 Frame 156 & MOB-05 Frame 221) */}
           <section
-            className="animate-enter rounded-[20px] p-5 text-white sm:p-6"
+            className="animate-enter shrink-0 rounded-[20px] p-4 text-white sm:p-5"
             style={{
               backgroundImage: "var(--brand-gradient)",
               boxShadow: "var(--shadow-elevated)",
@@ -275,7 +275,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
 
           {/* Up Next — Shared Paid FIFO Queue Card (PC-05 Frame 159 & MOB-05 Frame 224) */}
           <section
-            className="animate-enter flex-1 rounded-[20px] border p-5"
+            className="animate-enter flex-1 rounded-[20px] border p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-subtle)",
@@ -365,9 +365,9 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
         </div>
 
         {/* Desktop Right Column: Ready for Pick-Up in Storage Chute (PC-05 Frame 162) */}
-        <aside className="hidden lg:col-span-4 lg:block">
+        <aside className="hidden min-h-0 lg:col-span-4 lg:block">
           <div
-            className="animate-enter h-full rounded-[20px] border p-6"
+            className="animate-enter flex h-full flex-col rounded-[20px] border p-5"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-subtle)",
@@ -400,7 +400,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
                 No printed bundles waiting in the output chute right now.
               </div>
             ) : (
-              <div className="mt-5 space-y-3">
+              <div className="mt-4 min-h-0 flex-1 space-y-2.5 overflow-y-auto">
                 {queue.ready_for_pickup.map((item) => {
                   const isYours = ownedQueueIds.has(item.queue_id);
                   return (

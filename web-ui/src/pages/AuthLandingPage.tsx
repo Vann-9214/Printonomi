@@ -72,10 +72,10 @@ export function AuthLandingPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {/* PC-00 Top Header Bar (compact 56px on laptops, 68px on 1440p+) */}
+    <div className="flex min-h-dvh flex-col lg:h-full lg:min-h-0">
+      {/* PC-00 Top Header Bar (54px — fits cleanly on 1366x768 & 1536x688 laptops) */}
       <header
-        className="hidden h-[56px] w-full shrink-0 border-b lg:block xl:h-[64px]"
+        className="hidden h-[54px] w-full shrink-0 border-b lg:block"
         style={{
           backgroundColor: "var(--bg-surface)",
           borderColor: "var(--border-subtle)",
@@ -131,7 +131,7 @@ export function AuthLandingPage() {
       </header>
 
       {/* Main Content */}
-      <div className="mx-auto flex w-full max-w-[1168px] flex-1 items-center justify-center px-4 py-3 sm:px-6 lg:py-4 xl:py-6">
+      <div className="mx-auto flex w-full max-w-[1168px] flex-1 items-center justify-center px-4 py-3 sm:px-6 lg:min-h-0 lg:py-3">
         {/* ================================================================
             MOBILE LAYOUT (MOB-00: 390×844) — Gradient Hero + Auth Card + Guest Card
            ================================================================ */}
@@ -371,10 +371,10 @@ export function AuthLandingPage() {
         </div>
 
         {/* ================================================================
-            PC DESKTOP LAYOUT (PC-00: 1366×768 – 1440×900) — Fits in 1 Viewport
+            PC DESKTOP LAYOUT (PC-00) — Fits 100% inside 1 laptop viewport (0 scroll)
            ================================================================ */}
         <div
-          className="animate-enter hidden w-full max-w-[1120px] grid-cols-12 gap-3 rounded-[24px] border p-2.5 lg:grid xl:p-3"
+          className="animate-enter hidden w-full max-w-[1100px] grid-cols-12 gap-2.5 rounded-[22px] border p-2.5 lg:grid lg:max-h-full"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
@@ -383,12 +383,12 @@ export function AuthLandingPage() {
         >
           {/* Left Panel (5 cols): Brand Blue Gradient Showcase */}
           <section
-            className="col-span-5 flex flex-col justify-between rounded-[16px] p-6 text-white xl:p-8"
+            className="col-span-5 flex flex-col justify-between rounded-[14px] p-5 text-white"
             style={{ backgroundImage: "var(--brand-gradient)" }}
           >
             <div>
               <span
-                className="inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-bold tracking-wider uppercase xl:text-[11px]"
+                className="inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase"
                 style={{
                   backgroundColor: "var(--palette-blue-950)",
                   borderColor: "var(--border-sky)",
@@ -398,12 +398,12 @@ export function AuthLandingPage() {
                 100% Offline-Ready Raspberry Pi Kiosk
               </span>
 
-              <h1 className="heading-balance mt-4 text-[26px] leading-[1.15] font-bold tracking-tight text-white xl:mt-5 xl:text-[30px]">
+              <h1 className="heading-balance mt-3 text-[23px] leading-[1.15] font-bold tracking-tight text-white">
                 Fast, private A4 printing — from anywhere or right at the machine.
               </h1>
 
               <p
-                className="body-pretty mt-3 text-[13px] leading-relaxed xl:mt-4 xl:text-sm"
+                className="body-pretty mt-2 text-xs leading-relaxed"
                 style={{ color: "var(--palette-blue-50)" }}
               >
                 Sign in with your local Printonomi account to keep active jobs, secret Job PINs,
@@ -411,23 +411,26 @@ export function AuthLandingPage() {
                 standing at the kiosk.
               </p>
 
-              <ul className="mt-4 space-y-2.5 text-xs leading-snug xl:mt-6 xl:space-y-3 xl:text-[13px]" style={{ color: "var(--palette-blue-50)" }}>
+              <ul
+                className="mt-3.5 space-y-2 text-xs leading-snug"
+                style={{ color: "var(--palette-blue-50)" }}
+              >
                 <li className="flex items-start gap-2">
-                  <Check size={15} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
+                  <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
                   <span>
                     <strong className="text-white">My Jobs Inventory</strong> — Track owned jobs &amp;
                     past receipts privately
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check size={15} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
+                  <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
                   <span>
                     <strong className="text-white">Live Public Queue</strong> — Check kiosk wait time
                     with zero privacy leaks
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check size={15} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
+                  <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
                   <span>
                     <strong className="text-white">RA 10173 Protected</strong> — PDFs auto-purge
                     immediately after printing
@@ -438,21 +441,21 @@ export function AuthLandingPage() {
 
             {/* Bottom White Live Shop Rates & Walk-In Policy Card */}
             <div
-              className="mt-5 rounded-[14px] border p-3.5 xl:mt-6 xl:p-4"
+              className="mt-4 rounded-[12px] border p-3"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--palette-blue-100)",
               }}
             >
               <div
-                className="text-[10px] font-bold tracking-wider uppercase xl:text-[11px]"
+                className="text-[10px] font-bold tracking-wider uppercase"
                 style={{ color: "var(--action-primary)" }}
               >
                 Live Shop Rates &amp; Walk-In Policy
               </div>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
                 <div
-                  className="font-mono-tabular flex h-[32px] items-center justify-center rounded-[8px] border text-[11px] font-bold xl:text-xs"
+                  className="font-mono-tabular flex h-[30px] items-center justify-center rounded-[7px] border text-[11px] font-bold"
                   style={{
                     backgroundColor: "var(--bg-elevated)",
                     borderColor: "var(--border-subtle)",
@@ -462,7 +465,7 @@ export function AuthLandingPage() {
                   B&amp;W {formatPhp(config.bw_price_per_page)}/pg
                 </div>
                 <div
-                  className="font-mono-tabular flex h-[32px] items-center justify-center rounded-[8px] border text-[11px] font-bold xl:text-xs"
+                  className="font-mono-tabular flex h-[30px] items-center justify-center rounded-[7px] border text-[11px] font-bold"
                   style={{
                     backgroundColor: "var(--bg-highlight)",
                     borderColor: "var(--palette-blue-100)",
@@ -474,7 +477,7 @@ export function AuthLandingPage() {
                     : "B&W Only"}
                 </div>
                 <div
-                  className="flex h-[32px] items-center justify-center rounded-[8px] border text-[11px] font-bold xl:text-xs"
+                  className="flex h-[30px] items-center justify-center rounded-[7px] border text-[11px] font-bold"
                   style={{
                     backgroundColor: "var(--status-ready-bg)",
                     borderColor: "var(--status-ready-border)",
@@ -488,21 +491,21 @@ export function AuthLandingPage() {
           </section>
 
           {/* Right Panel (7 cols): Auth Form + Nested Guest Walk-In Box */}
-          <section className="col-span-7 flex flex-col justify-center px-8 py-5 xl:px-10 xl:py-7">
-            <div className="mx-auto w-full max-w-[514px]">
+          <section className="col-span-7 flex flex-col justify-center px-8 py-4">
+            <div className="mx-auto w-full max-w-[496px]">
               <h2
-                className="heading-balance text-[22px] font-bold tracking-tight xl:text-[26px]"
+                className="heading-balance text-[21px] font-bold tracking-tight"
                 style={{ color: "var(--text-primary)" }}
               >
                 Welcome to Printonomi
               </h2>
-              <p className="body-pretty mt-0.5 text-[13px] xl:text-sm" style={{ color: "var(--text-secondary)" }}>
+              <p className="body-pretty mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
                 Local Email &amp; Password — works 100% offline on Kiosk Wi-Fi &amp; online.
               </p>
 
               {/* Segmented Tab Switch */}
               <div
-                className="mt-4 grid h-10 grid-cols-2 gap-1 rounded-[12px] p-1 xl:mt-5 xl:h-11"
+                className="mt-3 grid h-9 grid-cols-2 gap-1 rounded-[10px] p-1"
                 style={{ backgroundColor: "var(--bg-elevated)" }}
               >
                 <button
@@ -511,7 +514,7 @@ export function AuthLandingPage() {
                     setTab("signin");
                     setError(null);
                   }}
-                  className="tab-pill-transition focus-ring flex items-center justify-center rounded-[8px] text-[13px] font-semibold"
+                  className="tab-pill-transition focus-ring flex items-center justify-center rounded-[7px] text-xs font-semibold"
                   style={{
                     backgroundColor: tab === "signin" ? "var(--bg-surface)" : "transparent",
                     color: tab === "signin" ? "var(--text-primary)" : "var(--text-secondary)",
@@ -526,7 +529,7 @@ export function AuthLandingPage() {
                     setTab("register");
                     setError(null);
                   }}
-                  className="tab-pill-transition focus-ring flex items-center justify-center rounded-[8px] text-[13px] font-semibold"
+                  className="tab-pill-transition focus-ring flex items-center justify-center rounded-[7px] text-xs font-semibold"
                   style={{
                     backgroundColor: tab === "register" ? "var(--bg-surface)" : "transparent",
                     color: tab === "register" ? "var(--text-primary)" : "var(--text-secondary)",
@@ -537,12 +540,12 @@ export function AuthLandingPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-3.5 space-y-3 xl:mt-4 xl:space-y-3.5">
+              <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
                 {tab === "register" && (
                   <div>
                     <label
                       htmlFor="pc-name"
-                      className="mb-1 block text-xs font-semibold xl:text-[13px]"
+                      className="mb-1 block text-xs font-semibold"
                       style={{ color: "var(--text-primary)" }}
                     >
                       Display Name
@@ -554,7 +557,7 @@ export function AuthLandingPage() {
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Juan Dela Cruz"
-                      className="input-sky h-10 w-full rounded-[10px] px-3.5 text-sm xl:h-11"
+                      className="input-sky h-10 w-full rounded-[9px] px-3.5 text-sm"
                     />
                   </div>
                 )}
@@ -562,7 +565,7 @@ export function AuthLandingPage() {
                 <div>
                   <label
                     htmlFor="pc-email"
-                    className="mb-1 block text-xs font-semibold xl:text-[13px]"
+                    className="mb-1 block text-xs font-semibold"
                     style={{ color: "var(--text-primary)" }}
                   >
                     Email Address
@@ -574,14 +577,14 @@ export function AuthLandingPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="juan.delacruz@student.edu.ph"
-                    className="input-sky h-10 w-full rounded-[10px] px-3.5 text-sm xl:h-11"
+                    className="input-sky h-10 w-full rounded-[9px] px-3.5 text-sm"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="pc-password"
-                    className="mb-1 block text-xs font-semibold xl:text-[13px]"
+                    className="mb-1 block text-xs font-semibold"
                     style={{ color: "var(--text-primary)" }}
                   >
                     Password{" "}
@@ -600,12 +603,12 @@ export function AuthLandingPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="input-sky h-10 w-full rounded-[10px] pr-20 pl-3.5 text-sm xl:h-11"
+                      className="input-sky h-10 w-full rounded-[9px] pr-20 pl-3.5 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="focus-ring absolute top-1/2 right-3 inline-flex -translate-y-1/2 items-center gap-1 rounded-[6px] px-2 py-1 text-xs font-semibold"
+                      className="focus-ring absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-1 rounded-[6px] px-2 py-1 text-xs font-semibold"
                       style={{ color: "var(--action-primary)" }}
                     >
                       <span className="icon-swap h-3.5 w-3.5" aria-hidden="true">
@@ -628,7 +631,7 @@ export function AuthLandingPage() {
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-[10px] border px-3.5 py-2 text-xs font-semibold"
+                    className="rounded-[9px] border px-3 py-1.5 text-xs font-semibold"
                     style={{
                       backgroundColor: "var(--status-error-bg)",
                       borderColor: "var(--status-error-border)",
@@ -642,7 +645,7 @@ export function AuthLandingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="tactile-press focus-ring flex h-11 w-full items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-bold text-white disabled:opacity-50 xl:h-12"
+                  className="tactile-press focus-ring flex h-10 w-full items-center justify-center gap-2 rounded-[9px] px-4 text-sm font-bold text-white disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--action-primary)",
                     boxShadow: "var(--shadow-soft-button)",
@@ -655,15 +658,15 @@ export function AuthLandingPage() {
                         ? "Sign In to My Account"
                         : "Create Local Account"}
                   </span>
-                  <ArrowRight size={17} weight="bold" aria-hidden="true" />
+                  <ArrowRight size={16} weight="bold" aria-hidden="true" />
                 </button>
               </form>
 
               {/* Horizontal Divider (PC-00) */}
-              <div className="my-4 flex items-center gap-3 xl:my-5">
+              <div className="my-3.5 flex items-center gap-3">
                 <div className="h-px flex-1" style={{ backgroundColor: "var(--border-subtle)" }} />
                 <span
-                  className="text-[10px] font-bold tracking-wider uppercase xl:text-[11px]"
+                  className="text-[10px] font-bold tracking-wider uppercase"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   Already in front of our kiosk?
@@ -673,7 +676,7 @@ export function AuthLandingPage() {
 
               {/* Nested Soft-Sky Guest Box (PC-00) */}
               <div
-                className="rounded-[14px] border p-3.5 xl:rounded-[16px] xl:p-4"
+                className="rounded-[14px] border p-3"
                 style={{
                   backgroundColor: "var(--palette-slate-50)",
                   borderColor: "var(--border-strong)",
@@ -682,7 +685,7 @@ export function AuthLandingPage() {
                 <button
                   type="button"
                   onClick={handleGuest}
-                  className="tactile-press focus-ring flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border px-4 text-sm font-bold xl:h-11"
+                  className="tactile-press focus-ring flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border px-4 text-sm font-bold"
                   style={{
                     backgroundColor: "var(--bg-surface)",
                     borderColor: "var(--border-strong)",
@@ -690,10 +693,10 @@ export function AuthLandingPage() {
                   }}
                 >
                   <span>Continue as Guest (Quick Walk-In)</span>
-                  <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                  <ArrowRight size={15} weight="bold" aria-hidden="true" />
                 </button>
                 <p
-                  className="body-pretty mt-2 text-center text-[11px] leading-snug xl:text-xs"
+                  className="body-pretty mt-1.5 text-center text-[11px] leading-snug"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   Recommended only when already on-site. Prints immediately with zero saved account
