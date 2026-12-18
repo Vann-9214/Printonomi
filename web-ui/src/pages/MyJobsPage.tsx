@@ -102,7 +102,7 @@ export function MyJobsPage() {
   const currentList = user ? activeJobs : guestJobs;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 sm:py-6 lg:px-12 lg:pb-10">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 pb-24 sm:px-8 lg:px-12 lg:py-5 lg:pb-6">
       {actionError && (
         <div
           role="alert"
@@ -602,10 +602,10 @@ export function MyJobsPage() {
           )}
         </div>
 
-        {/* Right Sidebar: Look Up Job by 6-Char PIN (PC-04 / PC-04B / PC-G4 Frame 432) */}
+        {/* Right Sidebar: Look Up Job by 6-Char PIN (PC-04 / PC-04B / PC-G4 Frame 432 — full-height like FigCraft) */}
         <aside className="lg:col-span-3">
           <div
-            className="rounded-[20px] border p-5 lg:sticky lg:top-[88px]"
+            className="rounded-[20px] border p-5 lg:sticky lg:top-[76px] lg:min-h-[calc(100vh-110px)]"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-strong)",
@@ -637,7 +637,7 @@ export function MyJobsPage() {
                 onChange={(e) => setPinInput(e.target.value.toUpperCase())}
                 maxLength={10}
                 placeholder="e.g. 7K3M9P"
-                className="input-sky font-mono-tabular h-12 w-full rounded-[10px] px-3.5 text-sm font-bold tracking-[0.15em] uppercase"
+                className="input-sky font-mono-tabular h-11 w-full rounded-[10px] px-3.5 text-sm font-bold tracking-[0.12em] uppercase placeholder:normal-case placeholder:font-medium placeholder:tracking-normal"
               />
               <button
                 type="submit"

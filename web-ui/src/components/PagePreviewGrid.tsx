@@ -156,9 +156,9 @@ function PageThumbCard({
             : "var(--shadow-card)",
       }}
     >
-      {/* Concentric Inner A4 Sheet */}
+      {/* Concentric Inner A4 Sheet (compact height on laptops so 6 pages fit cleanly above the fold) */}
       <div
-        className="relative aspect-[210/297] w-full overflow-hidden rounded-[8px] border"
+        className="relative aspect-[210/250] w-full overflow-hidden rounded-[8px] border xl:aspect-[210/280]"
         style={{
           borderColor: isColor && included ? "var(--border-sky)" : "var(--border-subtle)",
           backgroundColor: "var(--bg-surface)",
@@ -247,7 +247,7 @@ export function PagePreviewGrid({
       </div>
 
       {/* 3-Column A4 Sheet Grid on both Mobile (MOB-02) and Desktop (PC-02) */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         {pages.map((pageNum) => (
           <PageThumbCard
             key={pageNum}

@@ -225,11 +225,11 @@ export function CheckoutPreviewPage() {
 
   return (
     <div
-      className="flex min-h-screen items-start justify-center px-4 py-5 sm:items-center sm:px-6 sm:py-10"
+      className="flex min-h-screen items-start justify-center px-4 py-4 sm:items-center sm:px-6 sm:py-5"
       style={{ backgroundImage: "var(--bg-scrim)" }}
     >
       <div
-        className="animate-enter w-full max-w-[880px] rounded-[24px] border p-5 sm:p-8"
+        className="animate-enter w-full max-w-[880px] rounded-[24px] border p-5 sm:p-6 xl:p-7"
         style={{
           backgroundColor: "var(--bg-surface)",
           borderColor: "var(--border-strong)",
@@ -441,7 +441,7 @@ export function CheckoutPreviewPage() {
                         Public Queue ID (Safe on Live Queue &amp; Chute)
                       </div>
                       <div
-                        className="font-mono-tabular mt-2 text-[40px] leading-none font-bold tracking-tight"
+                        className="font-mono-tabular mt-1.5 text-[34px] leading-none font-bold tracking-tight xl:text-[40px]"
                         style={{ color: "var(--text-primary)" }}
                       >
                         {stagedJob.queue_id}
@@ -495,7 +495,7 @@ export function CheckoutPreviewPage() {
                         </span>
                       </div>
                       <div
-                        className="font-mono-tabular mt-2 text-[40px] leading-none font-bold tracking-[0.14em]"
+                        className="font-mono-tabular mt-1.5 text-[34px] leading-none font-bold tracking-[0.14em] xl:text-[40px]"
                         style={{ color: "var(--text-primary)" }}
                       >
                         {stagedJob.job_pin}

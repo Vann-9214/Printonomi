@@ -22,14 +22,14 @@ export function PortfolioDemoBanner() {
 
   return (
     <div
-      className="border-b px-3 py-2 text-xs"
+      className="border-b px-3 py-1 text-[11px]"
       style={{
         backgroundColor: "var(--bg-highlight)",
         borderColor: "var(--border-sky)",
         color: "var(--text-primary)",
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-1.5 sm:px-5 lg:px-9">
         <div className="flex items-center gap-2 font-semibold" style={{ color: "var(--text-brand)" }}>
           <Sparkle size={15} weight="fill" />
           <span>Cloud Portfolio Demo Mode</span>

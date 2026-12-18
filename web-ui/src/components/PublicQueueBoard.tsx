@@ -61,9 +61,9 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
       </p>
 
       {/* Desktop Top 3-Card Metric Strip (PC-05 Frame 150) */}
-      <div className="hidden grid-cols-3 gap-5 lg:grid">
+      <div className="hidden grid-cols-3 gap-4 lg:grid">
         <div
-          className="rounded-[18px] border p-5"
+          className="rounded-[18px] border p-4 xl:p-5"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
@@ -90,7 +90,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
         </div>
 
         <div
-          className="rounded-[18px] border p-5"
+          className="rounded-[18px] border p-4 xl:p-5"
           style={{
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-subtle)",
@@ -114,7 +114,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
         </div>
 
         <div
-          className="rounded-[18px] border p-5"
+          className="rounded-[18px] border p-4 xl:p-5"
           style={{
             backgroundColor: "var(--bg-highlight)",
             borderColor: "var(--palette-blue-100)",
@@ -137,9 +137,9 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
       </div>
 
       {/* Main Content Grid (PC-05 Frame 154: Left 8 cols Now Printing + FIFO | Right 4 cols Ready Chute) */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid gap-4 lg:min-h-[calc(100vh-225px)] lg:grid-cols-12">
         {/* Left Column */}
-        <div className="space-y-4 sm:space-y-5 lg:col-span-8">
+        <div className="flex flex-col gap-4 lg:col-span-8">
           {/* Now Printing Brand-Blue Gradient Hero Card (PC-05 Frame 156 & MOB-05 Frame 221) */}
           <section
             className="animate-enter rounded-[20px] p-5 text-white sm:p-6"
@@ -275,7 +275,7 @@ export function PublicQueueBoard({ queue, ownedQueueIds }: PublicQueueBoardProps
 
           {/* Up Next — Shared Paid FIFO Queue Card (PC-05 Frame 159 & MOB-05 Frame 224) */}
           <section
-            className="animate-enter rounded-[20px] border p-5 sm:p-6"
+            className="animate-enter flex-1 rounded-[20px] border p-5"
             style={{
               backgroundColor: "var(--bg-surface)",
               borderColor: "var(--border-subtle)",

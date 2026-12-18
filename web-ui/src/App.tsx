@@ -92,7 +92,7 @@ function AppShell() {
             borderColor: "var(--border-strong)",
           }}
         >
-          <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-8 lg:px-12">
+          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[60px] sm:px-8 xl:h-[68px] lg:px-12">
             {/* Left Cluster: Brand + Segmented Pill Nav (1:1 FigCraft PC-01..PC-G5) */}
             <div className="flex items-center gap-6">
               <button

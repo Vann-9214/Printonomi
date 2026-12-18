@@ -58,7 +58,7 @@ export function FileUploadZone({
             setDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className="focus-ring flex min-h-[340px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-5 py-10 text-center transition-[background-color,border-color] duration-150 ease-out sm:min-h-[480px] sm:px-8"
+          className="focus-ring flex min-h-[280px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-5 py-7 text-center transition-[background-color,border-color] duration-150 ease-out sm:min-h-[340px] sm:px-8 xl:min-h-[420px]"
           style={{
             backgroundColor: dragging ? "var(--bg-highlight)" : "var(--palette-slate-50)",
             borderColor: dragging ? "var(--action-primary)" : "var(--border-sky)",
