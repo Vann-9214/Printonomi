@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   Check,
-  CheckCircle,
   Clock,
   Copy,
   Eye,
   EyeSlash,
-  FilePdf,
-  Flag,
   LockSimple,
-  ShieldCheck,
   XCircle,
 } from "@phosphor-icons/react";
 import type { OwnedJobRecord } from "@shared/contracts/types";
@@ -17,11 +13,12 @@ import { formatPhp } from "../lib/pageRange";
 
 interface JobInventoryCardProps {
   job: OwnedJobRecord;
-  isHistory?: boolean;
-  onAction?: (pin: string, action: "cancel" | "mark_received" | "report_defect", note?: string) => Promise<void>;
+  onAction?: (
+    pin: string,
+    action: "cancel" | "mark_received" | "report_defect",
+    note?: string,
+  ) => Promise<void>;
 }
-
-const STEP_LABELS = ["Staged", "Queued", "Printing", "Ready"];
 
 function getStepIndex(status: OwnedJobRecord["status"]): number {
   if (status === "unpaid_staged") return 0;
@@ -29,6 +26,16 @@ function getStepIndex(status: OwnedJobRecord["status"]): number {
   if (status === "printing" || status === "paused") return 2;
   if (status === "ready_for_pickup" || status === "done") return 3;
   return 0;
+}
+
+function getStatusHeadline(job: OwnedJobRecord): string {
+  if (job.status === "unpaid_staged") return "Walk-In Staged (Enter PIN at Kiosk)";
+  if (job.status === "queued") return "Paid & Queued (Waiting for Printer)";
+  if (job.status === "printing") {
+    return `Printing Now (${job.dispensed_sheets}/${job.expected_sheets} sheets)`;
+  }
+  if (job.status === "paused") return "Printing Paused (Kiosk Attention Needed)";
+  return job.status;
 }
 
 function formatCountdown(expiresAt: string | null, nowMs: number): string | null {
@@ -39,7 +46,7 @@ function formatCountdown(expiresAt: string | null, nowMs: number): string | null
   return `${m}:${s}`;
 }
 
-export function JobInventoryCard({ job, isHistory = false, onAction }: JobInventoryCardProps) {
+export function JobInventoryCard({ job, onAction }: JobInventoryCardProps) {
   const [pinVisible, setPinVisible] = useState(false);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,7 +58,8 @@ export function JobInventoryCard({ job, isHistory = false, onAction }: JobInvent
     return () => window.clearInterval(id);
   }, [job.coin_window_expires_at, job.status]);
 
-  const countdown = job.status === "unpaid_staged" ? formatCountdown(job.coin_window_expires_at, nowMs) : null;
+  const countdown =
+    job.status === "unpaid_staged" ? formatCountdown(job.coin_window_expires_at, nowMs) : null;
   const stepIndex = getStepIndex(job.status);
   const canCancel = job.status === "unpaid_staged" || job.status === "queued";
   const cancelLocked = job.status === "printing" || job.status === "paused";
@@ -73,7 +81,10 @@ export function JobInventoryCard({ job, isHistory = false, onAction }: JobInvent
     try {
       let note: string | undefined;
       if (action === "report_defect") {
-        const entered = window.prompt("Describe the print defect (optional):", "Smudged ink or missing page");
+        const entered = window.prompt(
+          "Describe the print defect (optional):",
+          "Smudged ink or missing page",
+        );
         if (entered === null) {
           setBusy(false);
           return;
@@ -86,253 +97,306 @@ export function JobInventoryCard({ job, isHistory = false, onAction }: JobInvent
     }
   };
 
-  if (isHistory) {
+  // =========================================================================
+  // READY FOR PICK-UP EMERALD CARD (PC-04 Frame 426 & MOB-04 Frame 478)
+  // =========================================================================
+  if (job.status === "ready_for_pickup") {
     return (
-      <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}
-          >
-            <FilePdf size={20} weight="duotone" />
-          </div>
+      <div
+        className="animate-enter rounded-[18px] border p-4 sm:p-5"
+        style={{
+          backgroundColor: "var(--status-ready-bg)",
+          borderColor: "var(--palette-emerald-600)",
+          boxShadow: "var(--shadow-card)",
+        }}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-mono-tabular text-xs font-bold" style={{ color: "var(--text-brand)" }}>
-                {job.queue_id}
+            <h3
+              className="font-mono-tabular text-lg font-bold tracking-tight sm:text-xl"
+              style={{ color: "var(--status-ready-text)" }}
+            >
+              {job.queue_id} •{" "}
+              <span className="font-sans">
+                <span className="sm:hidden">Ready in Chute!</span>
+                <span className="hidden sm:inline">Ready for Pick-Up in Storage Chute!</span>
               </span>
-              <span className="truncate text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                {job.filename}
-              </span>
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-secondary)" }}>
-              <span>
-                {job.bw_pages_count} B&amp;W • {job.color_pages_count} Color • ×{job.copies}
-              </span>
-              <span className="font-mono-tabular font-semibold" style={{ color: "var(--text-primary)" }}>
-                {formatPhp(job.total_price)}
-              </span>
-            </div>
+            </h3>
+            <p
+              className="mt-1 text-xs leading-relaxed"
+              style={{ color: "var(--status-ready-text)" }}
+            >
+              File: <strong>{job.filename}</strong> • {job.expected_sheets} sheets •{" "}
+              <span className="font-mono-tabular font-bold">{formatPhp(job.total_price)}</span> •
+              Temporary PDF Auto-Purged (RA 10173)
+            </p>
           </div>
+
+          {onAction && job.job_pin && (
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => triggerAction("mark_received")}
+                className="tactile-press focus-ring inline-flex h-11 items-center justify-center gap-1.5 rounded-[10px] px-4 text-xs font-bold text-white sm:h-[38px]"
+                style={{ backgroundColor: "var(--palette-emerald-600)" }}
+              >
+                <Check size={15} weight="bold" aria-hidden="true" />
+                Mark Bundle Received
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => triggerAction("report_defect")}
+                className="tactile-press focus-ring inline-flex h-10 items-center justify-center rounded-[10px] border px-3.5 text-xs font-bold sm:h-[38px]"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--status-ready-border)",
+                  color: "var(--palette-emerald-600)",
+                }}
+              >
+                Report Defect
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span
-            className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-            style={{
-              backgroundColor: "var(--status-ready-bg)",
-              borderColor: "var(--status-ready-border)",
-              color: "var(--status-ready-text)",
-            }}
-          >
-            <ShieldCheck size={13} weight="fill" />
-            PDF Purged
-          </span>
-          <span
-            className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize"
-            style={{
-              backgroundColor:
-                job.status === "done" ? "var(--bg-highlight)" : "var(--bg-elevated)",
-              color: job.status === "done" ? "var(--text-brand)" : "var(--text-secondary)",
-            }}
-          >
-            {job.status}
-          </span>
-        </div>
+        {job.defect_report_note && (
+          <p className="mt-2.5 text-xs font-semibold" style={{ color: "var(--status-warn-text)" }}>
+            Defect flagged: {job.defect_report_note}
+          </p>
+        )}
       </div>
     );
   }
 
-  return (
-    <div className="surface-card animate-enter p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]"
-            style={{
-              backgroundColor: "var(--bg-highlight)",
-              border: "1px solid var(--border-sky)",
-              color: "var(--action-primary)",
-            }}
-          >
-            <FilePdf size={22} weight="duotone" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="font-mono-tabular rounded-[8px] px-2 py-0.5 text-xs font-bold text-white"
-                style={{ backgroundColor: "var(--action-primary)" }}
-              >
-                {job.queue_id}
-              </span>
-              <h3 className="truncate text-sm font-bold sm:text-base" style={{ color: "var(--text-primary)" }}>
-                {job.filename}
-              </h3>
-            </div>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-secondary)" }}>
-              {job.bw_pages_count} B&amp;W • {job.color_pages_count} Color • {job.copies} cop
-              {job.copies === 1 ? "y" : "ies"} •{" "}
-              <span className="font-mono-tabular font-bold" style={{ color: "var(--text-primary)" }}>
-                {formatPhp(job.total_price)}
-              </span>{" "}
-              ({job.payment_method === "coins" ? "Walk-In Coins" : "Online E-Wallet"})
-            </p>
-          </div>
-        </div>
+  // =========================================================================
+  // ACTIVE STAGED / QUEUED / PRINTING CARD (PC-04 Frame 416 & MOB-04 Frame 475)
+  // =========================================================================
+  const steps = [
+    countdown ? `1. Staged (${countdown} Left)` : "1. Staged",
+    "2. Paid & Queued",
+    "3. Printing (Locks Cancel)",
+    "4. Ready in Chute",
+  ];
 
-        {/* Status / Timer Pill */}
-        {countdown && (
+  return (
+    <div
+      className="animate-enter rounded-[18px] border p-4 sm:p-6"
+      style={{
+        backgroundColor: "var(--bg-surface)",
+        borderColor: "var(--action-primary)",
+        boxShadow: "var(--shadow-card)",
+      }}
+    >
+      {/* Top Row: Queue ID + Status Headline | Amber Timer / Price Pill */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <h3
+          className="text-base font-bold tracking-tight sm:text-[19px]"
+          style={{ color: "var(--text-primary)" }}
+        >
+          <span className="font-mono-tabular">{job.queue_id}</span> •{" "}
+          <span className="sm:hidden">
+            {job.status === "unpaid_staged"
+              ? `Staged (${formatPhp(job.total_price)} Due)`
+              : getStatusHeadline(job)}
+          </span>
+          <span className="hidden sm:inline">{getStatusHeadline(job)}</span>
+        </h3>
+
+        {countdown ? (
           <span
             className="font-mono-tabular inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
             style={{
               backgroundColor: "var(--status-warn-bg)",
-              borderColor: "var(--status-warn-border)",
+              borderColor: "var(--status-warn-dot)",
               color: "var(--status-warn-text)",
             }}
           >
-            <Clock size={14} weight="bold" />
-            {countdown} / 02:00
+            <Clock size={14} weight="bold" aria-hidden="true" />
+            <span className="sm:hidden">{countdown} / 02:00 Left to Enter PIN</span>
+            <span className="hidden sm:inline">
+              {countdown} / 02:00 Coin Timer Active • {formatPhp(job.total_price)} Due
+            </span>
           </span>
-        )}
-        {job.status === "ready_for_pickup" && (
+        ) : (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
+            className="font-mono-tabular inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold"
             style={{
-              backgroundColor: "var(--status-ready-bg)",
-              borderColor: "var(--status-ready-border)",
-              color: "var(--status-ready-text)",
+              backgroundColor: "var(--bg-highlight)",
+              borderColor: "var(--palette-blue-100)",
+              color: "var(--text-brand)",
             }}
           >
-            <CheckCircle size={14} weight="fill" />
-            Ready in Chute
+            {formatPhp(job.total_price)} •{" "}
+            {job.payment_method === "coins" ? "Coins" : "Online E-Wallet"}
           </span>
         )}
       </div>
 
-      {/* 4-Step Live Tracker */}
-      <div className="mt-4 grid grid-cols-4 gap-2">
-        {STEP_LABELS.map((label, idx) => {
-          const done = idx <= stepIndex;
+      {/* 4-Segment Horizontal Stepper Bar (PC-04 Frame 419 — Desktop & Tablet) */}
+      <div
+        className="mt-4 hidden grid-cols-4 gap-2 rounded-[12px] p-2 sm:grid"
+        style={{ backgroundColor: "var(--bg-elevated)" }}
+      >
+        {steps.map((label, idx) => {
+          const isCurrent = idx === stepIndex;
+          const isPast = idx < stepIndex;
           return (
-            <div key={label} className="space-y-1">
-              <div
-                className="h-1.5 w-full rounded-full"
-                style={{
-                  backgroundColor: done ? "var(--action-primary)" : "var(--bg-elevated)",
-                }}
-              />
-              <div
-                className="text-[11px] font-semibold"
-                style={{ color: done ? "var(--text-brand)" : "var(--text-secondary)" }}
-              >
-                {label}
-              </div>
+            <div
+              key={label}
+              className="flex h-[32px] items-center justify-center rounded-[8px] px-2 text-center text-[11px] font-semibold whitespace-nowrap"
+              style={{
+                backgroundColor: isCurrent ? "var(--action-primary)" : "var(--bg-surface)",
+                color: isCurrent
+                  ? "#ffffff"
+                  : isPast
+                    ? "var(--text-brand)"
+                    : "var(--text-secondary)",
+              }}
+            >
+              <span className="truncate">
+                {isCurrent ? `● ${label}` : label}
+              </span>
             </div>
           );
         })}
       </div>
 
-      {/* Private Job PIN Strip */}
-      {job.job_pin && (
-        <div
-          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border px-3.5 py-2.5"
-          style={{ backgroundColor: "var(--bg-well)", borderColor: "var(--border-subtle)" }}
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-              Private Job PIN:
-            </span>
-            <span className="font-mono-tabular text-base font-bold tracking-[0.18em]" style={{ color: "var(--text-primary)" }}>
-              {pinVisible ? job.job_pin : "••••••"}
+      {/* Bottom File, Secret PIN Control & Cancel Row (PC-04 Frame 424 & MOB-04) */}
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+          <div className="text-xs sm:text-[13px]" style={{ color: "var(--text-primary)" }}>
+            <span className="font-semibold">File: {job.filename}</span>{" "}
+            <span className="font-mono-tabular" style={{ color: "var(--text-secondary)" }}>
+              ({job.expected_sheets} sheets)
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPinVisible((v) => !v)}
-              className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border bg-white px-2.5 text-xs font-semibold"
-              style={{ borderColor: "var(--border-subtle)", color: "var(--text-primary)" }}
-            >
-              {pinVisible ? <EyeSlash size={14} /> : <Eye size={14} />}
-              {pinVisible ? "Hide" : "Reveal"}
-            </button>
-            <button
-              type="button"
-              onClick={copyPin}
-              className="tactile-press inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border bg-white px-2.5 text-xs font-semibold"
-              style={{ borderColor: "var(--border-subtle)", color: "var(--text-brand)" }}
-            >
-              {copied ? <Check size={14} weight="bold" /> : <Copy size={14} />}
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-        </div>
-      )}
 
-      {/* Actions */}
-      {onAction && job.job_pin && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Inline Secret PIN Control (PC-04 & MOB-04) */}
+          {job.job_pin && (
+            <div
+              className="flex items-center justify-between gap-2.5 rounded-[10px] border px-3 py-1.5"
+              style={{
+                backgroundColor: "var(--palette-slate-50)",
+                borderColor: "var(--border-strong)",
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+                  Secret PIN
+                </span>
+                <span
+                  className="font-mono-tabular text-sm font-bold tracking-[0.16em]"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  {pinVisible ? job.job_pin : "••••••"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPinVisible((v) => !v)}
+                  className="tactile-press focus-ring inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-bold"
+                  style={{
+                    backgroundColor: "var(--bg-highlight)",
+                    borderColor: "var(--border-sky)",
+                    color: "var(--text-brand)",
+                  }}
+                >
+                  <span className="icon-swap h-3.5 w-3.5" aria-hidden="true">
+                    <Eye
+                      size={14}
+                      weight="bold"
+                      className="icon-swap-layer absolute"
+                      data-active={!pinVisible}
+                    />
+                    <EyeSlash
+                      size={14}
+                      weight="bold"
+                      className="icon-swap-layer absolute"
+                      data-active={pinVisible}
+                    />
+                  </span>
+                  <span>{pinVisible ? "Hide PIN" : "Reveal PIN"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  aria-label="Copy Secret Job PIN"
+                  onClick={copyPin}
+                  className="tactile-press focus-ring inline-flex h-8 w-8 items-center justify-center rounded-[8px] border"
+                  style={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-subtle)",
+                    color: copied ? "var(--palette-emerald-600)" : "var(--text-brand)",
+                  }}
+                >
+                  <span className="icon-swap h-3.5 w-3.5" aria-hidden="true">
+                    <Copy
+                      size={14}
+                      weight="bold"
+                      className="icon-swap-layer absolute"
+                      data-active={!copied}
+                    />
+                    <Check
+                      size={14}
+                      weight="bold"
+                      className="icon-swap-layer absolute"
+                      data-active={copied}
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {canCancel && (
+            <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
+              Cancellable until Printing starts
+            </span>
+          )}
+        </div>
+
+        {/* Right Action */}
+        {onAction && job.job_pin && (
+          <div className="flex items-center gap-2">
             {canCancel && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => triggerAction("cancel")}
-                className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border px-3.5 text-xs font-semibold"
+                className="tactile-press focus-ring inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-[10px] border px-4 text-xs font-bold sm:h-[38px] sm:w-auto"
                 style={{
                   backgroundColor: "var(--status-error-bg)",
                   borderColor: "var(--status-error-border)",
                   color: "var(--status-error-text)",
                 }}
               >
-                <XCircle size={15} weight="bold" />
-                Cancel Job
+                <XCircle size={15} weight="bold" aria-hidden="true" />
+                <span className="sm:hidden">Cancel Staged Job</span>
+                <span className="hidden sm:inline">Cancel Job</span>
               </button>
             )}
             {cancelLocked && (
               <span
-                className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-medium"
-                style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}
+                className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-semibold"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  color: "var(--text-secondary)",
+                }}
               >
-                <LockSimple size={14} weight="bold" />
-                Printing started — cancellation locked ({job.dispensed_sheets}/{job.expected_sheets} sheets)
+                <LockSimple size={14} weight="bold" aria-hidden="true" />
+                Cancellation locked while printing
               </span>
             )}
-            {job.status === "ready_for_pickup" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => triggerAction("mark_received")}
-                className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] px-4 text-xs font-bold text-white"
-                style={{ backgroundColor: "var(--palette-emerald-600)" }}
-              >
-                <CheckCircle size={15} weight="bold" />
-                Mark Received
-              </button>
-            )}
           </div>
-
-          {(job.status === "ready_for_pickup" || job.status === "printing") && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => triggerAction("report_defect")}
-              className="tactile-press inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border px-3 text-xs font-semibold"
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-                color: "var(--text-secondary)",
-              }}
-            >
-              <Flag size={14} />
-              Report Defect
-            </button>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       {job.defect_report_note && (
-        <p className="mt-2.5 text-xs font-medium" style={{ color: "var(--status-warn-text)" }}>
+        <p className="mt-2.5 text-xs font-semibold" style={{ color: "var(--status-warn-text)" }}>
           Defect flagged: {job.defect_report_note}
         </p>
       )}

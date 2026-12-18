@@ -7,28 +7,49 @@ interface PrivacyNoticeCardProps {
 export function PrivacyNoticeCard({ compact = false }: PrivacyNoticeCardProps) {
   return (
     <div
-      className="flex items-start gap-3 rounded-[14px] border px-4 py-3 text-xs leading-relaxed"
+      className="flex items-start gap-3.5 rounded-[14px] border px-4 py-3.5"
       style={{
         backgroundColor: "var(--bg-highlight)",
-        borderColor: "var(--border-sky)",
-        color: "var(--text-primary)",
+        borderColor: "var(--palette-blue-100)",
       }}
     >
-      <ShieldCheck
-        size={20}
-        weight="duotone"
-        className="mt-0.5 shrink-0"
-        style={{ color: "var(--action-primary)" }}
-      />
-      <div>
-        <span className="font-semibold" style={{ color: "var(--text-brand)" }}>
-          Data Privacy Act of 2012 (RA 10173) Notice:{" "}
-        </span>
-        <span style={{ color: "var(--text-secondary)" }}>
-          {compact
-            ? "Uploaded PDFs are used strictly for printing and purged immediately after completion, cancellation, or 2-minute timeout."
-            : "Your PDF document is parsed locally in your browser first, transmitted strictly for printing, and permanently purged immediately upon print completion, cancellation, or expiry of the 2-minute walk-in coin window. Only anonymized receipt metadata is kept for signed-in history."}
-        </span>
+      <div
+        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white sm:flex"
+        style={{ backgroundColor: "var(--action-primary)" }}
+      >
+        <ShieldCheck size={22} weight="bold" aria-hidden="true" />
+      </div>
+
+      <div className="min-w-0">
+        <div
+          className="text-[13px] font-bold sm:text-sm"
+          style={{ color: "var(--text-brand)" }}
+        >
+          <span className="sm:hidden">RA 10173 Data Privacy Protection</span>
+          <span className="hidden sm:inline">
+            Data Privacy Notice (Republic Act No. 10173)
+          </span>
+        </div>
+        <p
+          className="body-pretty mt-0.5 text-xs leading-relaxed"
+          style={{ color: "var(--text-brand)" }}
+        >
+          {compact ? (
+            "PDFs parse locally on your device and are deleted from the kiosk immediately after printing."
+          ) : (
+            <>
+              <span className="sm:hidden">
+                PDFs parse locally on your phone and are deleted from the kiosk immediately after
+                printing.
+              </span>
+              <span className="hidden sm:inline">
+                Your PDF stays in browser memory until payment confirms (online) or during your
+                2-minute walk-in coin window. Filenames never appear publicly, and PDFs purge
+                immediately after printing.
+              </span>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );

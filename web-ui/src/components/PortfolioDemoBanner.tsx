@@ -56,7 +56,7 @@ export function PortfolioDemoBanner() {
             type="button"
             onClick={async () => {
               await login("admin@printonomi.local", "admin1234");
-              navigate("/operator");
+              navigate("/live-queue");
             }}
             className="tactile-press inline-flex items-center gap-1 rounded-full border bg-white px-2.5 py-1 font-semibold"
             style={{ borderColor: "var(--border-sky)", color: "var(--text-primary)" }}

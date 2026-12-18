@@ -1,5 +1,4 @@
 import { ArrowRight } from "@phosphor-icons/react";
-import type { PaymentMethod } from "@shared/contracts/types";
 import { formatPhp, type PriceSummary } from "../lib/pageRange";
 
 interface PriceSummaryBarProps {
@@ -7,10 +6,10 @@ interface PriceSummaryBarProps {
   bwRate: number;
   colorRate: number;
   copies: number;
-  paymentMethod: PaymentMethod;
   disabled: boolean;
   submitting: boolean;
   onProceed: () => void;
+  variant?: "desktop" | "mobile-sticky";
 }
 
 export function PriceSummaryBar({
@@ -18,68 +17,102 @@ export function PriceSummaryBar({
   bwRate,
   colorRate,
   copies,
-  paymentMethod,
   disabled,
   submitting,
   onProceed,
+  variant = "desktop",
 }: PriceSummaryBarProps) {
+  const bwSetPrice = summary.bwCount * bwRate;
+  const colorSetPrice = summary.colorCount * colorRate;
+  const docSheets = summary.selectedCount * copies;
+
+  // MOB-02 Fixed Soft-Sky Sticky Checkout Bar (84px)
+  if (variant === "mobile-sticky") {
+    return (
+      <div
+        className="fixed right-0 bottom-0 left-0 z-40 flex h-[84px] items-center justify-between gap-3 border-t px-4 md:hidden"
+        style={{
+          backgroundColor: "var(--bg-highlight)",
+          borderColor: "var(--palette-blue-100)",
+          boxShadow: "0 -4px 16px rgba(2, 78, 125, 0.08)",
+        }}
+      >
+        <div>
+          <div
+            className="font-mono-tabular text-[11px] font-medium"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            {docSheets} A4 sheet{docSheets === 1 ? "" : "s"} • {copies} cop
+            {copies === 1 ? "y" : "ies"}
+          </div>
+          <div
+            className="font-mono-tabular text-2xl leading-tight font-bold"
+            style={{ color: "var(--text-brand)" }}
+          >
+            {formatPhp(summary.totalPrice)}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={disabled || submitting}
+          onClick={onProceed}
+          className="tactile-press focus-ring inline-flex h-[50px] items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-bold text-white disabled:opacity-50"
+          style={{
+            backgroundColor: "var(--action-primary)",
+            boxShadow: "var(--shadow-soft-button)",
+          }}
+        >
+          <span>{submitting ? "Loading..." : "Checkout"}</span>
+          <ArrowRight size={17} weight="bold" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
+  // PC-02 Soft-Sky Bottom Checkout Dock (Frame 379)
   return (
     <div
       className="rounded-[16px] border p-4"
       style={{
         backgroundColor: "var(--bg-highlight)",
-        borderColor: "var(--border-sky)",
+        borderColor: "var(--palette-blue-100)",
       }}
     >
-      <div className="space-y-1.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-        <div className="flex items-center justify-between">
-          <span>
-            B&amp;W ({summary.bwCount} pg × {formatPhp(bwRate)} × {copies})
-          </span>
-          <span className="font-mono-tabular font-semibold" style={{ color: "var(--text-primary)" }}>
-            {formatPhp(summary.bwSubtotal)}
-          </span>
+      <div className="space-y-1 text-xs">
+        <div className="font-mono-tabular" style={{ color: "var(--text-secondary)" }}>
+          {summary.bwCount} B&amp;W × {formatPhp(bwRate)} ({formatPhp(bwSetPrice)}) +{" "}
+          {summary.colorCount} Color × {formatPhp(colorRate)} ({formatPhp(colorSetPrice)})
         </div>
-        <div className="flex items-center justify-between">
-          <span>
-            Color ({summary.colorCount} pg × {formatPhp(colorRate)} × {copies})
-          </span>
-          <span className="font-mono-tabular font-semibold" style={{ color: "var(--text-primary)" }}>
-            {formatPhp(summary.colorSubtotal)}
-          </span>
+        <div
+          className="font-mono-tabular font-semibold"
+          style={{ color: "var(--text-brand)" }}
+        >
+          1 Set = {formatPhp(summary.perCopyTotal)} × {copies} Cop
+          {copies === 1 ? "y" : "ies"} = {docSheets} A4 Sheets
         </div>
-        {summary.coverSheetCount > 0 && (
-          <div className="flex items-center justify-between">
-            <span>Queue ID Cover Sheet (Remote Chute)</span>
-            <span className="font-mono-tabular font-semibold" style={{ color: "var(--status-ready-text)" }}>
-              FREE (+1 sheet)
-            </span>
-          </div>
-        )}
       </div>
 
       <div
         className="my-3 flex items-baseline justify-between border-t pt-3"
-        style={{ borderColor: "var(--border-sky)" }}
+        style={{ borderColor: "var(--palette-blue-100)" }}
       >
-        <div>
-          <div className="text-xs font-semibold" style={{ color: "var(--text-brand)" }}>
-            Total Estimate
-          </div>
-          <div className="font-mono-tabular text-[11px]" style={{ color: "var(--text-secondary)" }}>
-            {summary.expectedSheets} total sheet{summary.expectedSheets === 1 ? "" : "s"}
-          </div>
-        </div>
-        <div className="font-mono-tabular text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
+        <span className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>
+          Total Due
+        </span>
+        <span
+          className="font-mono-tabular text-[28px] leading-none font-bold"
+          style={{ color: "var(--text-brand)" }}
+        >
           {formatPhp(summary.totalPrice)}
-        </div>
+        </span>
       </div>
 
       <button
         type="button"
         disabled={disabled || submitting}
         onClick={onProceed}
-        className="tactile-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+        className="tactile-press focus-ring flex h-[50px] w-full items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-bold text-white disabled:opacity-50"
         style={{
           backgroundColor: "var(--action-primary)",
           boxShadow: "var(--shadow-soft-button)",
@@ -87,12 +120,10 @@ export function PriceSummaryBar({
       >
         <span>
           {submitting
-            ? "Staging Job..."
-            : paymentMethod === "cashless"
-              ? `Continue to E-Wallet • ${formatPhp(summary.totalPrice)}`
-              : `Generate Walk-In Ticket • ${formatPhp(summary.totalPrice)}`}
+            ? "Preparing Checkout..."
+            : `Proceed to Checkout • ${formatPhp(summary.totalPrice)}`}
         </span>
-        <ArrowRight size={17} weight="bold" />
+        <ArrowRight size={17} weight="bold" aria-hidden="true" />
       </button>
     </div>
   );

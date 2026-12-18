@@ -1,50 +1,86 @@
 import { useEffect, useRef, useState } from "react";
-import { Palette, Prohibit, SelectionBackground } from "@phosphor-icons/react";
+import { Prohibit } from "@phosphor-icons/react";
 import type { ParsedPdfDocument } from "../lib/pdfParser";
 import { renderPdfPageToCanvas } from "../lib/pdfParser";
+import { formatPhp } from "../lib/pageRange";
 
 interface PagePreviewGridProps {
   doc: ParsedPdfDocument;
   selectedPages: Set<number>;
   colorPages: Set<number>;
   supportsColor: boolean;
+  bwRate: number;
+  colorRate: number;
   onTogglePageColor: (pageNum: number) => void;
 }
 
+const SAMPLE_TITLES: Record<number, string> = {
+  1: "PAGE 1 • COVER & TITLE",
+  2: "PAGE 2 • ABSTRACT",
+  3: "PAGE 3 • INTRODUCTION",
+  4: "PAGE 4 • METHODOLOGY",
+  5: "PAGE 5 • HARDWARE BLOCK",
+  6: "PAGE 6 • COLOR FIGURE",
+};
+
 function SyntheticA4Preview({ pageNum, isColor }: { pageNum: number; isColor: boolean }) {
-  const accent = isColor ? "#0284c7" : "#475569";
-  const bar2 = isColor ? "#109671" : "#94a3b8";
-  const bar3 = isColor ? "#d98a16" : "#cbd5e1";
+  const title = SAMPLE_TITLES[pageNum] || `PAGE ${pageNum}`;
 
   return (
     <div
-      className="flex h-full w-full flex-col justify-between bg-white p-3 text-left select-none"
-      style={{ filter: isColor ? "none" : "grayscale(100%)" }}
+      className="flex h-full w-full flex-col justify-between p-2.5 text-left select-none sm:p-3.5"
+      style={{
+        backgroundColor: isColor ? "var(--bg-surface)" : "var(--palette-slate-50)",
+        filter: isColor ? "none" : "grayscale(100%)",
+      }}
     >
-      <div className="space-y-1.5">
-        <div className="h-2 w-2/3 rounded-full" style={{ backgroundColor: accent }} />
-        <div className="h-1.5 w-1/2 rounded-full bg-slate-200" />
+      <div>
+        <div
+          className="truncate text-[9px] font-bold tracking-wide uppercase sm:text-[11px]"
+          style={{ color: isColor ? "var(--action-primary)" : "var(--text-primary)" }}
+        >
+          {title}
+        </div>
+
+        {pageNum === 6 ? (
+          <div className="mt-2.5 space-y-2">
+            <div
+              className="h-7 w-full rounded-[4px] sm:h-10"
+              style={{ backgroundImage: "var(--preview-chart-gradient)" }}
+            />
+            <div
+              className="h-3 w-3/4 rounded-[4px] sm:h-4"
+              style={{ backgroundColor: "var(--palette-emerald-500)" }}
+            />
+          </div>
+        ) : (
+          <div className="mt-2.5 space-y-1.5 sm:space-y-2">
+            <div
+              className="h-2 w-full rounded-[3px]"
+              style={{ backgroundColor: "var(--palette-slate-preview-bar)" }}
+            />
+            <div
+              className="h-1.5 w-3/4 rounded-[3px]"
+              style={{ backgroundColor: "var(--palette-slate-track)" }}
+            />
+            <div
+              className="h-1.5 w-5/6 rounded-[3px]"
+              style={{ backgroundColor: "var(--palette-slate-track)" }}
+            />
+            <div
+              className="hidden h-1.5 w-2/3 rounded-[3px] sm:block"
+              style={{ backgroundColor: "var(--border-subtle)" }}
+            />
+          </div>
+        )}
       </div>
-      {pageNum === 6 ? (
-        <div className="my-2 flex flex-1 items-end gap-1.5 rounded-md bg-slate-50 p-2">
-          <div className="w-1/4 rounded-t" style={{ height: "45%", backgroundColor: accent }} />
-          <div className="w-1/4 rounded-t" style={{ height: "78%", backgroundColor: bar2 }} />
-          <div className="w-1/4 rounded-t" style={{ height: "62%", backgroundColor: bar3 }} />
-          <div className="w-1/4 rounded-t" style={{ height: "92%", backgroundColor: accent }} />
-        </div>
-      ) : (
-        <div className="my-2 flex-1 space-y-1.5 pt-1">
-          <div className="h-1.5 w-full rounded bg-slate-200" />
-          <div className="h-1.5 w-11/12 rounded bg-slate-200" />
-          <div className="h-1.5 w-4/5 rounded bg-slate-200" />
-          <div className="h-1.5 w-full rounded bg-slate-100" />
-          <div className="h-1.5 w-5/6 rounded bg-slate-100" />
-          <div className="h-1.5 w-3/4 rounded bg-slate-100" />
-        </div>
-      )}
-      <div className="flex items-center justify-between text-[9px] text-slate-400">
-        <span>A4 • Sheet</span>
-        <span className="font-mono-tabular">p.{pageNum}</span>
+
+      <div
+        className="font-mono-tabular flex items-center justify-between text-[9px]"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        <span>A4</span>
+        <span>p.{pageNum}</span>
       </div>
     </div>
   );
@@ -56,6 +92,8 @@ function PageThumbCard({
   included,
   isColor,
   supportsColor,
+  bwRate,
+  colorRate,
   onToggle,
 }: {
   doc: ParsedPdfDocument;
@@ -63,6 +101,8 @@ function PageThumbCard({
   included: boolean;
   isColor: boolean;
   supportsColor: boolean;
+  bwRate: number;
+  colorRate: number;
   onToggle: () => void;
 }) {
   const containerRef = useRef<HTMLButtonElement | null>(null);
@@ -78,7 +118,7 @@ function PageThumbCard({
       (entries) => {
         if (entries.some((e) => e.isIntersecting) && canvasRef.current && doc.proxy) {
           setRendered(true);
-          void renderPdfPageToCanvas(doc.proxy, pageNum, canvasRef.current, 210);
+          void renderPdfPageToCanvas(doc.proxy, pageNum, canvasRef.current, 240);
           observer.disconnect();
         }
       },
@@ -94,21 +134,35 @@ function PageThumbCard({
       type="button"
       disabled={!included || !supportsColor}
       onClick={onToggle}
-      className="tactile-press group flex flex-col rounded-[14px] border p-2.5 text-left disabled:cursor-default"
+      aria-pressed={included ? isColor : undefined}
+      aria-label={`Page ${pageNum}, ${!included ? "excluded" : isColor ? "Full Color" : "Grayscale Black and White"}`}
+      className="thumb-card-motion focus-ring flex flex-col rounded-[14px] border p-2 text-left disabled:cursor-default sm:p-2.5"
       style={{
-        backgroundColor: "var(--bg-surface)",
+        backgroundColor: !included
+          ? "var(--bg-surface)"
+          : isColor
+            ? "var(--bg-highlight)"
+            : "var(--bg-surface)",
         borderColor: !included
-          ? "var(--border-crisp)"
+          ? "var(--border-subtle)"
           : isColor
             ? "var(--action-primary)"
-            : "var(--border-subtle)",
-        opacity: included ? 1 : 0.48,
-        boxShadow: included ? "var(--shadow-card)" : "none",
+            : "var(--border-strong)",
+        opacity: included ? 1 : 0.45,
+        boxShadow: !included
+          ? "none"
+          : isColor
+            ? "var(--shadow-soft-button)"
+            : "var(--shadow-card)",
       }}
     >
+      {/* Concentric Inner A4 Sheet */}
       <div
         className="relative aspect-[210/297] w-full overflow-hidden rounded-[8px] border"
-        style={{ borderColor: "var(--border-crisp)", backgroundColor: "#ffffff" }}
+        style={{
+          borderColor: isColor && included ? "var(--border-sky)" : "var(--border-subtle)",
+          backgroundColor: "var(--bg-surface)",
+        }}
       >
         {doc.proxy ? (
           <canvas
@@ -121,40 +175,44 @@ function PageThumbCard({
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-1">
-        <span className="font-mono-tabular text-xs font-bold" style={{ color: "var(--text-primary)" }}>
-          P.{pageNum}
-        </span>
-        {!included ? (
-          <span
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}
-          >
-            <Prohibit size={11} />
-            Skipped
+      {/* Full-Width FigCraft Status & Price Footer Bar (PC-02 Frame 348/364 & MOB-02 Frame 443/449) */}
+      {!included ? (
+        <div
+          className="mt-2 flex h-6 w-full items-center justify-center gap-1 rounded-[6px] px-2 text-[10px] font-semibold"
+          style={{
+            backgroundColor: "var(--bg-elevated)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <Prohibit size={11} aria-hidden="true" />
+          <span>Skipped</span>
+        </div>
+      ) : isColor ? (
+        <div
+          className="mt-2 flex h-6 w-full items-center justify-between rounded-[6px] px-2 text-[10px] font-bold text-white sm:text-[11px]"
+          style={{ backgroundColor: "var(--action-primary)" }}
+        >
+          <span className="truncate">
+            <span className="sm:hidden">Color</span>
+            <span className="hidden sm:inline">◆ Full Color</span>
           </span>
-        ) : isColor ? (
-          <span
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white"
-            style={{ backgroundColor: "var(--action-primary)" }}
-          >
-            <Palette size={11} weight="bold" />
-            Color
+          <span className="font-mono-tabular shrink-0">{formatPhp(colorRate)}</span>
+        </div>
+      ) : (
+        <div
+          className="mt-2 flex h-6 w-full items-center justify-between rounded-[6px] px-2 text-[10px] font-semibold sm:text-[11px]"
+          style={{
+            backgroundColor: "var(--bg-elevated)",
+            color: "var(--text-primary)",
+          }}
+        >
+          <span className="truncate">
+            <span className="sm:hidden">B&amp;W</span>
+            <span className="hidden sm:inline">● Grayscale B&amp;W</span>
           </span>
-        ) : (
-          <span
-            className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-            style={{
-              backgroundColor: "var(--bg-well)",
-              borderColor: "var(--border-subtle)",
-              color: "var(--text-secondary)",
-            }}
-          >
-            <SelectionBackground size={11} />
-            B&amp;W
-          </span>
-        )}
-      </div>
+          <span className="font-mono-tabular shrink-0">{formatPhp(bwRate)}</span>
+        </div>
+      )}
     </button>
   );
 }
@@ -164,27 +222,32 @@ export function PagePreviewGrid({
   selectedPages,
   colorPages,
   supportsColor,
+  bwRate,
+  colorRate,
   onTogglePageColor,
 }: PagePreviewGridProps) {
   const pages = Array.from({ length: doc.totalPages }, (_, idx) => idx + 1);
 
   return (
-    <div className="surface-well p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-semibold" style={{ color: "var(--text-secondary)" }}>
-          A4 Paper Desk Preview •{" "}
-          <span className="font-mono-tabular" style={{ color: "var(--text-primary)" }}>
-            {doc.totalPages} pages
-          </span>
-        </div>
-        <div className="text-xs" style={{ color: "var(--text-secondary)" }}>
-          {supportsColor
-            ? "Tap any included page to toggle B&W / Color"
-            : "Color disabled by Operator (B&W only)"}
-        </div>
+    <div
+      className="rounded-[14px] border p-3 sm:p-4"
+      style={{
+        backgroundColor: "var(--palette-slate-50)",
+        borderColor: "var(--border-strong)",
+      }}
+    >
+      {/* Mobile FigCraft prompt caption (MOB-02 Frame 439) */}
+      <div
+        className="mb-2.5 text-[11px] font-bold tracking-wide uppercase sm:hidden"
+        style={{ color: "var(--text-primary)" }}
+      >
+        {supportsColor
+          ? "Tap any A4 sheet to toggle B&W vs. Color"
+          : "Black & White Only (Color disabled by operator)"}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {/* 3-Column A4 Sheet Grid on both Mobile (MOB-02) and Desktop (PC-02) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
         {pages.map((pageNum) => (
           <PageThumbCard
             key={pageNum}
@@ -193,6 +256,8 @@ export function PagePreviewGrid({
             included={selectedPages.has(pageNum)}
             isColor={colorPages.has(pageNum)}
             supportsColor={supportsColor}
+            bwRate={bwRate}
+            colorRate={colorRate}
             onToggle={() => onTogglePageColor(pageNum)}
           />
         ))}

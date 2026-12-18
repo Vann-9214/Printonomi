@@ -27,94 +27,158 @@ export function FileUploadZone({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
+      {/* Outer White Card (PC-01 Frame 56 / MOB-01 Frame 191) */}
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          handleFiles(e.dataTransfer.files);
-        }}
-        className="tactile-press flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-[20px] border-2 border-dashed px-6 py-10 text-center"
+        className="flex flex-1 flex-col rounded-[20px] border p-3.5 sm:p-4"
         style={{
-          backgroundColor: dragging ? "var(--bg-highlight)" : "var(--bg-surface)",
-          borderColor: dragging ? "var(--action-primary)" : "var(--border-strong)",
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-subtle)",
           boxShadow: "var(--shadow-card)",
         }}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,application/pdf"
-          className="hidden"
-          onChange={(e) => {
-            handleFiles(e.target.files);
-            e.target.value = "";
-          }}
-        />
+        {/* Concentric Inner Dashed Drop Well (PC-01 Frame 57: #EEF7FD, #7CC4EE dashed) */}
         <div
-          className="mb-4 flex h-16 w-16 items-center justify-center rounded-[16px]"
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            handleFiles(e.dataTransfer.files);
+          }}
+          className="focus-ring flex min-h-[340px] flex-1 cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-5 py-10 text-center transition-[background-color,border-color] duration-150 ease-out sm:min-h-[480px] sm:px-8"
           style={{
-            backgroundColor: "var(--bg-highlight)",
-            border: "1px solid var(--border-sky)",
-            color: "var(--action-primary)",
+            backgroundColor: dragging ? "var(--bg-highlight)" : "var(--palette-slate-50)",
+            borderColor: dragging ? "var(--action-primary)" : "var(--border-sky)",
           }}
         >
-          {parsing ? <FilePdf size={32} weight="duotone" /> : <CloudArrowUp size={32} weight="duotone" />}
-        </div>
-        <h2 className="text-lg font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
-          {parsing ? "Reading PDF pages locally..." : "Drop your A4 PDF document here"}
-        </h2>
-        <p className="mt-1.5 max-w-md text-sm" style={{ color: "var(--text-secondary)" }}>
-          or tap to browse from your phone or laptop. Parsed 100% in your browser before upload — up to{" "}
-          <span className="font-mono-tabular font-semibold">{maxUploadMb} MB</span>.
-        </p>
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="hidden"
+            onChange={(e) => {
+              handleFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          <span
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-semibold text-white"
+          <div
+            className="mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-[16px] sm:h-[72px] sm:w-[72px]"
             style={{
-              backgroundColor: "var(--action-primary)",
-              boxShadow: "var(--shadow-soft-button)",
+              backgroundColor: "var(--bg-highlight)",
+              border: "1px solid var(--palette-blue-100)",
+              color: "var(--text-brand)",
             }}
           >
-            <FilePdf size={18} weight="bold" />
-            Choose PDF File
-          </span>
+            {parsing ? (
+              <FilePdf size={34} weight="duotone" aria-hidden="true" />
+            ) : (
+              <CloudArrowUp size={34} weight="duotone" aria-hidden="true" />
+            )}
+          </div>
 
-          {showSampleButton && onLoadSample && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onLoadSample();
-              }}
-              className="tactile-press inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border px-4 py-2.5 text-sm font-semibold"
+          <h2
+            className="heading-balance text-lg font-bold tracking-tight sm:text-[22px]"
+            style={{ color: "var(--text-primary)" }}
+          >
+            {parsing ? (
+              "Reading PDF pages locally..."
+            ) : (
+              <>
+                <span className="sm:hidden">Tap to Select A4 PDF</span>
+                <span className="hidden sm:inline">Drag &amp; Drop your A4 PDF document here</span>
+              </>
+            )}
+          </h2>
+
+          <p
+            className="body-pretty mt-1.5 max-w-lg text-xs leading-relaxed sm:text-sm"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <span className="sm:hidden">
+              Strictly .PDF • Max{" "}
+              <span className="font-mono-tabular font-semibold">{maxUploadMb} MB</span>
+            </span>
+            <span className="hidden sm:inline">
+              Instant local browser page count &amp; thumbnail rendering — zero upload wait time
+            </span>
+          </p>
+
+          {/* Desktop Format Badges (PC-01 Frame 59) */}
+          <div className="mt-4 hidden items-center justify-center gap-2 sm:flex">
+            <span
+              className="rounded-full border px-3 py-1 text-xs font-semibold"
               style={{
-                backgroundColor: "var(--bg-highlight)",
-                borderColor: "var(--border-sky)",
-                color: "var(--text-brand)",
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
               }}
             >
-              <Sparkle size={17} weight="duotone" />
-              Try Sample 6-Page PDF
-            </button>
-          )}
+              Strictly .PDF
+            </span>
+            <span
+              className="font-mono-tabular rounded-full border px-3 py-1 text-xs font-semibold"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-primary)",
+              }}
+            >
+              A4 Paper • Max {maxUploadMb} MB
+            </span>
+          </div>
+
+          <div className="mt-6 flex w-full max-w-[320px] flex-col items-center justify-center gap-2.5 sm:max-w-none sm:flex-row">
+            <span
+              className="tactile-press inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] px-6 text-sm font-bold text-white sm:w-auto"
+              style={{
+                backgroundColor: "var(--action-primary)",
+                boxShadow: "var(--shadow-soft-button)",
+              }}
+            >
+              <FilePdf size={18} weight="bold" aria-hidden="true" />
+              <span className="sm:hidden">Choose PDF File from Phone</span>
+              <span className="hidden sm:inline">Browse &amp; Select PDF Document</span>
+            </span>
+
+            {showSampleButton && onLoadSample && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLoadSample();
+                }}
+                className="tactile-press focus-ring inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] border px-4 text-sm font-semibold sm:w-auto"
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-sky)",
+                  color: "var(--text-brand)",
+                }}
+              >
+                <Sparkle size={17} weight="duotone" aria-hidden="true" />
+                Try Sample 6-Page PDF
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {error && (
         <div
+          role="alert"
           className="animate-enter flex items-center gap-2.5 rounded-[12px] border px-4 py-3 text-sm font-medium"
           style={{
             backgroundColor: "var(--status-error-bg)",
@@ -122,7 +186,7 @@ export function FileUploadZone({
             color: "var(--status-error-text)",
           }}
         >
-          <WarningCircle size={18} weight="fill" className="shrink-0" />
+          <WarningCircle size={18} weight="fill" className="shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}

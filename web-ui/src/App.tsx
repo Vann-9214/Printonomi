@@ -1,11 +1,5 @@
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import {
-  FileArrowUp,
-  ListChecks,
-  Printer,
-  Queue,
-  SlidersHorizontal,
-} from "@phosphor-icons/react";
+import { Printer } from "@phosphor-icons/react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { StatusPill } from "./components/StatusPill";
 import { AccountBadge } from "./components/AccountBadge";
@@ -25,7 +19,10 @@ function AppShell() {
   const navigate = useNavigate();
 
   const isLanding = location.pathname === "/";
+  const isCheckout = location.pathname === "/checkout";
+  const isLiveQueue = location.pathname === "/live-queue";
   const isOperator = user?.role === "operator";
+  const isGuest = !user;
 
   const handleLogout = async () => {
     await logout();
@@ -34,92 +31,119 @@ function AppShell() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>
+      <div
+        className="flex min-h-screen items-center justify-center text-sm font-semibold"
+        style={{ color: "var(--text-secondary)" }}
+      >
         Connecting to Printonomi...
       </div>
     );
   }
 
-  // Operator-scoped navbar (PC-06 & MOB-06: Operator Console | Live Queue ONLY)
+  // Matches FigCraft PC-ADM-01/02 (Live Queue | Operator Console), PC-01..05 (Signed-In), PC-G1..G5 (Guest)
   const navItems = isOperator
     ? [
-        { to: "/operator", label: "Operator Console", icon: SlidersHorizontal, badge: 0 },
-        { to: "/live-queue", label: "Live Queue", icon: Queue, badge: 0 },
+        { to: "/live-queue", label: "Live Queue", mobileLabel: "Live Queue" },
+        { to: "/operator", label: "Operator Console", mobileLabel: "Operator Console" },
       ]
-    : [
-        { to: "/studio", label: "Print Studio", icon: FileArrowUp, badge: 0 },
-        { to: "/my-jobs", label: "My Jobs", icon: ListChecks, badge: myActiveCount },
-        { to: "/live-queue", label: "Live Queue", icon: Queue, badge: 0 },
-      ];
+    : isGuest
+      ? [
+          { to: "/studio", label: "Print Studio", mobileLabel: "Studio" },
+          { to: "/my-jobs", label: "Track by PIN", mobileLabel: "Track PIN" },
+          { to: "/live-queue", label: "Live Queue", mobileLabel: "Live Queue" },
+        ]
+      : [
+          { to: "/studio", label: "Print Studio", mobileLabel: "Studio" },
+          {
+            to: "/my-jobs",
+            label: myActiveCount > 0 ? `My Jobs (${myActiveCount})` : "My Jobs",
+            mobileLabel: myActiveCount > 0 ? `My Jobs (${myActiveCount})` : "My Jobs",
+          },
+          { to: "/live-queue", label: "Live Queue", mobileLabel: "Live Queue" },
+        ];
+
+  const activeQueueCount = publicQueue.summary.active_jobs_count;
+  const estWait = publicQueue.summary.estimated_wait_minutes;
+
+  const statusContextLabel = isOperator
+    ? "Operator Mode"
+    : isLiveQueue
+      ? "Public Board"
+      : `${activeQueueCount} in Queue`;
+
+  const statusMobileLabel = isOperator
+    ? "Operator"
+    : isLiveQueue
+      ? `Wait ~${estWait}m`
+      : "Online";
+
+  const showAppChrome = !isLanding && !isCheckout;
 
   return (
     <div className="min-h-screen">
       <PortfolioDemoBanner />
 
-      {/* Desktop & Mobile Top Navigation (hidden on default Auth/Guest landing) */}
-      {!isLanding && (
+      {/* Shared Desktop (68px) & Mobile (58px) Top Bar — hidden on Auth Landing (has own header) & Checkout modal */}
+      {showAppChrome && (
         <header
           className="sticky top-0 z-30 border-b"
           style={{
             backgroundColor: "var(--bg-surface)",
-            borderColor: "var(--border-crisp)",
+            borderColor: "var(--border-strong)",
           }}
         >
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-            {/* Brand */}
-            <button
-              type="button"
-              onClick={() => navigate(isOperator ? "/operator" : "/studio")}
-              className="flex items-center gap-2 text-left"
-            >
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-[10px] text-white"
-                style={{ backgroundColor: "var(--action-primary)" }}
+          <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-8 lg:px-12">
+            {/* Left Cluster: Brand + Segmented Pill Nav (1:1 FigCraft PC-01..PC-G5) */}
+            <div className="flex items-center gap-6">
+              <button
+                type="button"
+                onClick={() => navigate(isOperator ? "/live-queue" : "/studio")}
+                className="tactile-press focus-ring flex items-center gap-2.5 rounded-[10px] text-left"
               >
-                <Printer size={19} weight="bold" />
-              </span>
-              <span className="text-base font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
-                Printonomi
-              </span>
-            </button>
-
-            {/* Desktop Segmented Pill Nav */}
-            <nav
-              aria-label="Primary Navigation"
-              className="hidden items-center gap-1 rounded-full p-1 md:flex"
-              style={{ backgroundColor: "var(--bg-elevated)" }}
-            >
-              {navItems.map(({ to, label, icon: Icon, badge }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) =>
-                    `tactile-press inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold ${
-                      isActive ? "shadow-xs" : ""
-                    }`
-                  }
-                  style={({ isActive }) => ({
-                    backgroundColor: isActive ? "var(--bg-surface)" : "transparent",
-                    color: isActive ? "var(--text-brand)" : "var(--text-secondary)",
-                  })}
+                <span
+                  className="flex h-7 w-7 items-center justify-center rounded-[8px] text-white sm:h-[34px] sm:w-[34px] sm:rounded-[10px]"
+                  style={{ backgroundColor: "var(--action-primary)" }}
                 >
-                  <Icon size={15} weight="bold" />
-                  <span>{label}</span>
-                  {badge > 0 && (
-                    <span
-                      className="font-mono-tabular rounded-full px-1.5 py-0.2 text-[10px] font-bold text-white"
-                      style={{ backgroundColor: "var(--action-primary)" }}
-                    >
-                      {badge}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
-            </nav>
+                  <Printer size={18} weight="bold" aria-hidden="true" />
+                </span>
+                <span
+                  className="text-base font-bold tracking-tight sm:text-[18px]"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  Printonomi
+                </span>
+              </button>
 
-            {/* Right Status + Account Capsule */}
-            <div className="flex items-center gap-2">
-              <StatusPill status={publicQueue.machine_status} compact />
+              <nav
+                aria-label="Primary Navigation"
+                className="hidden h-[38px] items-center gap-1 rounded-[12px] p-1 md:inline-flex"
+                style={{ backgroundColor: "var(--bg-elevated)" }}
+              >
+                {navItems.map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className="tab-pill-transition focus-ring inline-flex h-[30px] items-center rounded-[8px] px-3.5 text-[13px] font-semibold whitespace-nowrap"
+                    style={({ isActive }) => ({
+                      backgroundColor: isActive ? "var(--bg-surface)" : "transparent",
+                      color: isActive ? "var(--action-primary)" : "var(--text-secondary)",
+                      boxShadow: isActive ? "var(--shadow-pill)" : "none",
+                    })}
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+
+            {/* Right Cluster: Contextual Status Pill + Account Capsule */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <StatusPill
+                status={publicQueue.machine_status}
+                compact
+                contextLabel={statusContextLabel}
+                mobileLabel={statusMobileLabel}
+              />
               <AccountBadge
                 user={user}
                 onLogout={handleLogout}
@@ -136,7 +160,7 @@ function AppShell() {
             path="/"
             element={
               user ? (
-                <Navigate to={user.role === "operator" ? "/operator" : "/studio"} replace />
+                <Navigate to={user.role === "operator" ? "/live-queue" : "/studio"} replace />
               ) : (
                 <AuthLandingPage />
               )
@@ -161,45 +185,33 @@ function AppShell() {
         </Routes>
       </main>
 
-      {/* Mobile Bottom Segmented Pill Bar (MOB-01..MOB-06) */}
-      {!isLanding && (
+      {/* Mobile Bottom Navigation Bar (64px, FigCraft MOB-01/04/05/ADM/G1..G5) */}
+      {showAppChrome && (
         <nav
           aria-label="Mobile Navigation"
-          className="fixed right-0 bottom-0 left-0 z-30 border-t px-3 py-2 md:hidden"
+          className="fixed right-0 bottom-0 left-0 z-30 h-[64px] border-t px-3 md:hidden"
           style={{
             backgroundColor: "var(--bg-surface)",
-            borderColor: "var(--border-crisp)",
+            borderColor: "var(--border-strong)",
           }}
         >
           <div
-            className="mx-auto grid max-w-md gap-1 rounded-full p-1"
+            className="mx-auto grid h-full max-w-md items-center gap-2"
             style={{
-              backgroundColor: "var(--bg-elevated)",
               gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))`,
             }}
           >
-            {navItems.map(({ to, label, icon: Icon, badge }) => (
+            {navItems.map(({ to, mobileLabel }) => (
               <NavLink
                 key={to}
                 to={to}
-                className="tactile-press flex min-h-[48px] flex-col items-center justify-center rounded-full px-2 py-1 text-[11px] font-semibold"
+                className="tab-pill-transition focus-ring flex h-[46px] items-center justify-center rounded-[12px] px-2 text-[13px] font-semibold whitespace-nowrap"
                 style={({ isActive }) => ({
-                  backgroundColor: isActive ? "var(--bg-surface)" : "transparent",
+                  backgroundColor: isActive ? "var(--bg-highlight)" : "transparent",
                   color: isActive ? "var(--text-brand)" : "var(--text-secondary)",
                 })}
               >
-                <div className="relative">
-                  <Icon size={18} weight="bold" />
-                  {badge > 0 && (
-                    <span
-                      className="font-mono-tabular absolute -top-1.5 -right-3 rounded-full px-1 text-[9px] font-bold text-white"
-                      style={{ backgroundColor: "var(--action-primary)" }}
-                    >
-                      {badge}
-                    </span>
-                  )}
-                </div>
-                <span className="mt-0.5 truncate">{label}</span>
+                <span className="truncate">{mobileLabel}</span>
               </NavLink>
             ))}
           </div>
