@@ -1,6 +1,6 @@
 # Printonomi — Self-Service Campus Printing Kiosk
 
-An offline-first, Raspberry Pi–powered self-service printing kiosk with an adaptive Customer/Operator Website (`/web-ui`), a loopback-isolated Touchscreen Kiosk POS (`/kiosk-ui`), an authoritative FastAPI + SQLite WAL server (`/backend`), and a static **Cloud Portfolio Demo Mode** deployable to Vercel or Netlify.
+An offline-first, Raspberry Pi–powered self-service printing kiosk with an adaptive Customer/Operator Website (`/web-ui`), a loopback-isolated Touchscreen Kiosk POS (`/kiosk-ui`), an authoritative FastAPI + SQLite WAL server (`/backend`), and a static **Cloud Portfolio Demo Mode** deployable to Vercel.
 
 ---
 
@@ -16,13 +16,12 @@ Printonomi/
 ├── web-ui/                     # Adaptive PC + Mobile Website (Pi mode & Cloud Portfolio Demo)
 ├── kiosk-ui/                   # Loopback-only widescreen Kiosk POS Touchscreen UI
 ├── deploy/raspberry-pi/        # Pi Wi-Fi hotspot, captive portal, Nginx & systemd scripts
-├── vercel.json                 # 1-click Cloud Portfolio Demo deploy (Vercel)
-└── netlify.toml                # 1-click Cloud Portfolio Demo deploy (Netlify)
+└── vercel.json                 # 1-click Cloud Portfolio Demo deploy (Vercel)
 ```
 
 ---
 
-## 1. Deploy the Cloud Portfolio Website (Vercel / Netlify)
+## 1. Deploy the Cloud Portfolio Website (Vercel)
 
 The Cloud Portfolio build compiles `/web-ui` with `VITE_DEMO_MODE=true` (`npm run build:cloud`), enabling an in-browser simulated Pi server so anyone visiting your portfolio link can test:
 - Local Student & Operator sign-in (`juan@student.edu.ph` / `printonomi123`, `admin@printonomi.local` / `admin1234`) or Guest Mode
@@ -35,10 +34,6 @@ The Cloud Portfolio build compiles `/web-ui` with `VITE_DEMO_MODE=true` (`npm ru
 1. Push this repo to GitHub.
 2. Go to [vercel.com/new](https://vercel.com/new) and import your repository — `vercel.json` is already configured automatically!
 3. Click **Deploy**.
-
-### Deploy to Netlify
-1. Import your GitHub repository in Netlify — `netlify.toml` is already configured automatically!
-2. Click **Deploy site**.
 
 ### Test Cloud Demo Locally
 ```powershell
